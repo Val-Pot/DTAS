@@ -100,23 +100,23 @@ Cost types: `labor`, `ai_usage`, `ci`, `fixed`, `tax`, `other`. Rates are effect
 `CommitLink(link_id, repository_id, commit_sha, actor_id?, work_block_id, prompt_execution_id?, relation, asserted_by, provenance, assurance_level)`.
 Relation: `generated`, `assisted`, `informed`, `manual`.
 Links are N:M through individual link records, not parallel flat arrays. Commit trailers `DTAS-WB` and `DTAS-Exec` are hints and are verified by collector.
-`CommitRelation(relation_id, repository_id, from_sha, to_sha, relation_type, asserted_by, provenance)`.
-Relation types: `rebased_to`, `squashed_into`, `cherry_picked_from`, `reverted_by`, `merged_by`. Patch ID is an optional heuristic, never proof. Evidence is never transferred to a new SHA.
+`CommitRelation(relation_id, provider_id, provider_instance_id, repository_id, from_sha, to_sha, relation_type, asserted_by, provenance)`.
+Relation types: `rebased_to`, `squashed_into`, `cherry_picked_from`, `reverted_by`, `merged_into`. Patch ID is an optional heuristic, never proof. Evidence is never transferred to a new SHA.
 `ReviewRequestRef(provider_id, provider_instance_id, repository_id, object_id, number_or_key?, head_sha, base_sha, state, merged_at?, merge_sha?, work_block_id)`. This covers PR/MR equivalents without making a provider-specific number globally unique.
 A PR belongs to one Work Block in v1.0. Several Work Blocks may share a frozen Submission only when they have one indivisible decision and no partial acceptance.
 
 ### Submission and Integration
 `Submission(submission_id, indivisible, created_by, created_at, policy_version_id, ai_usage, status_projection)`. The included Work Block IDs are derived from immutable SubmissionWorkBlock membership records, not maintained as a second authoritative list. Submission status is derived from immutable freeze/review/withdrawal/decision events; it is not directly mutable.
 `SubmissionWorkBlock(submission_id, work_block_id, work_block_aggregate_version, requirement_baseline_id, criterion_ids[], membership_digest)`. This immutable membership record pins the complete member set and each Work Block's authorization baseline at freeze time. The `indivisible` flag MUST be true whenever the membership set contains more than one Work Block; it MUST be false for a single-Work-Block Submission unless a project policy explicitly chooses to mark it indivisible.
-A Submission contains one or more Work Blocks. For each included Work Block, an immutable SubmissionWorkBlock membership record pins its Work Block aggregate version, RequirementBaseline ID and stable criterion IDs; the Submission freezes the complete membership set and criterion results. A Submission with one Work Block is the default. Multiple Work Blocks are permitted only when the Submission is explicitly marked indivisible and has one all-or-nothing Acceptance decision; partial acceptance is prohibited.
-Per repository snapshot: `repository_id, base_sha, head_sha, tree_sha, commit_shas[]`. Each repository snapshot is associated with the included Work Block(s) whose changes it contains. Every PR/MR remains scoped to exactly one Work Block. Submission also references evidence bundle, CI evidence, findings and traceability exceptions. Criterion outcomes are not supplied in `submission.frozen`; they are appended later as independent `criterion.assessed` events after review begins.
+A Submission contains one or more Work Blocks. For each included Work Block, an immutable SubmissionWorkBlock membership record pins its Work Block aggregate version, RequirementBaseline ID and stable criterion IDs; the Submission freezes the complete membership set. Criterion outcomes are not part of the Submission freeze. A Submission with one Work Block is the default. Multiple Work Blocks are permitted only when the Submission is explicitly marked indivisible and has one all-or-nothing Acceptance decision; partial acceptance is prohibited.
+Per repository snapshot: `provider_id, provider_instance_id, repository_id, base_sha, head_sha, tree_sha, commit_shas[]`. Each repository snapshot is associated with the included Work Block(s) whose changes it contains. Every PR/MR remains scoped to exactly one Work Block. Submission also references evidence bundle, CI evidence, findings and traceability exceptions. Criterion outcomes are not supplied in `submission.frozen`; they are appended later as independent `criterion.assessed` events after review begins.
 AI usage declaration: `none`, `recorded`, `partial`, `unrecorded`. Coverage is explicit; DTAS does not claim completeness that it cannot verify.
 `Integration(integration_id, submission_id, repository_id, integrated_sha, integrated_tree_sha, integrated_at, verified_by, tree_match)`.
 Acceptance applies to a frozen Submission, not an arbitrary list of commit SHAs. If integrated tree differs from the accepted tree, new verification and a new decision are required.
 
 ### CI evidence and bundle
 `CIEvidence(evidence_id, provider_id, provider_instance_id, repository_id, workflow_path, runner_or_app_identity, job_name, run_id, attempt, event, head_sha, tested_sha, base_sha?, workflow_definition_sha, conclusion, started_at, completed_at, captured_at, source_status, report_refs[], digest)`. For non-GitHub CI, workflow_path and runner_or_app_identity identify the immutable pipeline/configuration and runner identity.
-Required-check policy key is (provider_id, provider_instance_id, repository_id, workflow_path, runner_or_app_identity, job_name). For pull_request events, head_sha and tested_sha are stored separately; the tested merge commit is not silently substituted for the submitted head. The latest completed attempt is the decision input; earlier attempts remain visible.
+Required-check policy key is exactly (provider_id, provider_instance_id, repository_id, workflow_path, runner_or_app_identity, job_name); PolicyVersion and `ci.attempt_observed` use identical field names. For pull_request events, head_sha and tested_sha are stored separately; the tested merge commit is not silently substituted for the submitted head. The latest completed attempt is the decision input; earlier attempts remain visible.
 `EvidenceBundle(bundle_id, submission_id, created_at, item_refs[], sha256_manifest_ref, retention_policy_id)`. Acceptance-critical digests are mandatory.
 
 ### Review Finding and Acceptance
@@ -127,7 +127,7 @@ Acceptance is an immutable one-time decision. Revocation and supersession are se
 
 ### Exceptions, disputes and ingestion
 `Exception(exception_id, type, subject_ref, violation, risk, authorized_by, expires_at?, follow_up_work_block_id?, effect)`.
-`TraceabilityException(exception_id, repository_id, commit_sha, disposition, owner_actor_id, due_at, decision_event_id)`.
+`TraceabilityException(exception_id, provider_id, provider_instance_id, repository_id, commit_sha, disposition, owner_actor_id, due_at, decision_event_id)`.
 `Dispute(dispute_id, subject_ref, claimant, claim, evidence_refs[], status, reviewer, decision, decided_at)`.
 `IngestionCursor(provider_id, provider_instance_id, immutable_repository_id, stream, cursor_value, last_reconciled_at, version, source_revision?)`; `Gap(gap_id, provider_id, provider_instance_id, immutable_repository_id, stream, affected_range, reason, detected_at, resolution_event_id?)`. Cursor and Gap identities are provider-qualified; repository owner/name and URL are not identity keys.
 
@@ -176,7 +176,7 @@ A Submission retains a durable reference bundle for all source SHAs in its base.
 
 ### Bootstrap and review entities
 
-`Actor(actor_id, actor_kind, provider_id, provider_instance_id, provider_subject_id, display_name)` is registered by immutable `actor.registered`. The only event allowed before Actor/RoleGrant resolution is the one-time `project.registered` bootstrap event, authorized by a scoped control-plane bootstrap grant. It is followed by owner Actor registration and the initial owner RoleGrant; ordinary writes are forbidden until the grant is durable.
+`Actor(actor_id, actor_kind, provider_id, provider_instance_id, provider_subject_id, display_name)` is registered by immutable `actor.registered`. The only event allowed before Actor/RoleGrant resolution is the one-time `project.registered` bootstrap event, authorized by a scoped control-plane bootstrap grant. It is followed by owner Actor registration and the initial owner RoleGrant; ordinary writes are forbidden until the grant is durable. Afterward, the Product Owner or project administrator with scoped `actor.register` authority may register additional Actors.
 
 `PullRequest(provider_id, provider_instance_id, repository_id, pull_request_id, work_block_id, head_sha, base_sha)` is observed by `pull_request.observed`. Every PR/MR maps to exactly one Work Block; duplicate or multi-Work-Block mappings are rejected.
 
