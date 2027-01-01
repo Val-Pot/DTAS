@@ -1,6 +1,6 @@
 # PR #3 Review Remediation
 
-**Status:** normative/schema changes and automated schema suite are complete; GitHub Actions run #11 passed. Writer-only invariants and the operational paper scenario remain unimplemented/unverified; PR #3 must remain unmerged until the remaining review conditions are satisfied.
+**Status:** normative/schema changes and the automated schema suite are present. GitHub Actions run #11 passed on the preceding schema revision; a final schema tightening and matching test-fixture update were committed afterward and have not yet been rerun. Writer-only invariants and the operational paper scenario remain unimplemented/unverified; PR #3 must remain unmerged until the remaining review conditions are satisfied.
 
 This record addresses the independent review findings supplied for PR #3. It distinguishes schema-enforced rules from writer-enforced rules. No runtime writer is claimed to exist.
 
@@ -27,7 +27,7 @@ This record addresses the independent review findings supplied for PR #3. It dis
 - Draft protocol version is pinned to `0.2`; event schema version is pinned to `1.0.0`.
 - SHA fields use 40–64 lowercase hexadecimal characters; timestamps use RFC 3339 date-time and validator format assertion is enabled.
 - Membership objects are unique; writer additionally rejects duplicate Work Block IDs even if non-identical membership objects bypass JSON Schema's object-level uniqueness.
-- Automated schema validation and positive/negative cases under `tests/schema` passed in GitHub Actions run #11 (`2 valid and 10 invalid cases`).
+- The automated schema suite under `tests/schema` passed in GitHub Actions run #11 (`2 valid and 10 invalid cases`) before the final removal of submitter-owned `criterion_results` from the freeze schema; rerun is required for the latest head.
 
 ## Paper end-to-end scenario
 
