@@ -43,7 +43,7 @@ function sample(s, depth = 0) {
   if (s.enum) return structuredClone(s.enum[0]);
   if (s.allOf) {
     const out = {};
-    for (const part of s.allOf) Object.assign(out, sample(part, depth + 1));
+    for (const part of s.allOf) { if (part.if || part.then || part.else) continue; Object.assign(out, sample(part, depth + 1)); }
     return out;
   }
   if (s.oneOf) return sample(s.oneOf[0], depth + 1);
