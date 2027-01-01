@@ -28,7 +28,7 @@
 
 A solo-project policy may permit limited self-approval only when explicitly recorded, with reduced assurance and a visible exception. It cannot waive a failed required check or open critical finding.
 
-## 3. GitHub repository enforcement
+## 3. Repository enforcement by provider
 
 ### Core
 Core is public only for non-confidential protocol and schemas. Maintainers are limited to custodians. Project and financial data never enter Core.
@@ -42,8 +42,11 @@ Contributors submit through a separate intake repository or controlled submissio
 ### Financial Ledger
 Rates, cost records and payment status are stored separately, private to PO and explicitly authorized finance roles. Project contributors do not receive read access by default.
 
-### GitHub plan and branch rules
-Deployment is GitHub-plan-neutral. GitHub Free is an allowed starting profile. Where private-repository rulesets are available, configure them to prohibit force push/deletion and prevent edits/deletions of existing event files. Where they are unavailable, the writer/validator enforce these invariants at application level and external checkpoints provide tamper evidence; administrators may still rewrite history, so do not claim platform-enforced immutability. Record the chosen profile and accepted residual risk. GitHub Team or another plan with private-repository rulesets is an optional stronger enforcement profile, not a prerequisite. Organization creation/designation and billing remain owner/admin actions.
+### Managed GitHub profile
+GitHub Free is an allowed starting profile. Where private-repository rulesets are available, configure them to prohibit force push/deletion and prevent edits/deletions of existing event files. Where they are unavailable, the writer/validator enforce these invariants at application level and external checkpoints provide tamper evidence; administrators may still rewrite history, so do not claim platform-enforced immutability. Record the chosen profile and accepted residual risk. GitHub Team or another plan with private-repository rulesets is an optional stronger enforcement profile, not a prerequisite. Organization creation/designation and billing remain owner/admin actions.
+
+### Self-hosted Git profile
+Use private repositories, a dedicated service account, protected branches, isolated CI runners and credentials stored outside source repositories. The operator is responsible for VPS hardening, patching, TLS, monitoring, backups and restore tests. Keep backups and Ledger-head checkpoints off-host. A VPS administrator can still rewrite repository history; independent checkpoints and off-host backups are required to detect/recover from that risk.
 
 ## 4. Data classification and retention
 
@@ -72,7 +75,7 @@ Every event separates claimed_actor, authenticated_principal, submitted_by, prov
 
 ## 7. Open owner actions before deployment
 
-The Product Owner/organization administrator must:
+The Product Owner/provider administrator must:
 1. choose the GitHub account/Organization or self-hosted Git provider; Organization is optional;
 2. select and record the deployment profile (GitHub Free with compensating controls, GitHub with private rulesets, or self-hosted Git on VPS); verify applicable API/CI limits and operational controls;
 3. create private Project Ledger and financial repositories;
