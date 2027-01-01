@@ -15,7 +15,7 @@ Every event MUST conform to the following envelope (additional fields are forbid
   "event_id": "01941f3a-7b2c-7a11-9c22-123456789abc",
   "event_type": "work_block.created",
   "event_schema_version": "1.0.0",
-  "protocol_version": "1.0",
+  "protocol_version": "0.2",
   "project_id": "PROJECT-001",
   "aggregate_type": "work_block",
   "aggregate_id": "WB-000001",
@@ -105,8 +105,9 @@ Relation types: `rebased_to`, `squashed_into`, `cherry_picked_from`, `reverted_b
 A PR belongs to one Work Block in v1.0. Several Work Blocks may share a frozen Submission only when they have one indivisible decision and no partial acceptance.
 
 ### Submission and Integration
-`Submission(submission_id, work_block_id, requirement_baseline_id, policy_version_id, created_by, created_at, ai_usage, status)`.
-Per repository snapshot: `repository_id, base_sha, head_sha, tree_sha, commit_shas[]`. Submission also references evidence bundle, CI evidence, findings, traceability exceptions and criterion results.
+`Submission(submission_id, work_block_ids[], created_by, created_at, policy_version_id, ai_usage, status)`.
+A Submission contains one or more Work Blocks. For each included Work Block, the frozen snapshot records its Work Block aggregate version, RequirementBaseline ID, stable criterion IDs and criterion results. A Submission with one Work Block is the default. Multiple Work Blocks are permitted only when the Submission is explicitly marked indivisible and has one all-or-nothing Acceptance decision; partial acceptance is prohibited.
+Per repository snapshot: `repository_id, base_sha, head_sha, tree_sha, commit_shas[]`. Each repository snapshot is associated with the included Work Block(s) whose changes it contains. Every PR/MR remains scoped to exactly one Work Block. Submission also references evidence bundle, CI evidence, findings and traceability exceptions.
 AI usage declaration: `none`, `recorded`, `partial`, `unrecorded`. Coverage is explicit; DTAS does not claim completeness that it cannot verify.
 `Integration(integration_id, submission_id, repository_id, integrated_sha, integrated_tree_sha, integrated_at, verified_by, tree_match)`.
 Acceptance applies to a frozen Submission, not an arbitrary list of commit SHAs. If integrated tree differs from the accepted tree, new verification and a new decision are required.
