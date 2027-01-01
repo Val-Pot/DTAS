@@ -63,7 +63,7 @@ Phase 0 is accepted only when all mandatory criteria below have durable evidence
 
 ## F. Approval record
 
-- [ ] Product Owner decisions 1–12 are recorded.
+- [ ] Product Owner decisions 1–6 are recorded as approved; decisions 7–12 each have an explicit approved, deferred or rejected outcome recorded before Protocol v1.0 approval. No target recommendation is treated as an approval by default.
 - [ ] Provider/repository configuration and the selected deployment profile are verified by an authorized administrator; a paid plan is not required.
 - [ ] For self-hosted Git, VPS hardening, isolated runner/service credentials, off-host backups and a successful restore test are evidenced.
 - [ ] All P0/P1 remediation has been independently reviewed.
