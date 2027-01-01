@@ -95,4 +95,4 @@ A failed required check or open critical finding is non-waivable. No exception, 
 
 ## 5. Versioning
 
-Each payload schema has an independent `event_schema_version`. A breaking payload change requires a new major schema version and an explicit upcaster for projections. Existing event files are never rewritten. Protocol version and event schema version are distinct: Protocol v0.2 events MUST carry `protocol_version: "0.2"` until a separately approved protocol version takes effect.
+Every event variant in the initial combined schema pins `event_schema_version: "1.0.0"`. A breaking payload change requires a new major schema version and an explicit upcaster for projections. Existing event files are never rewritten. Protocol version and event schema version are distinct: Protocol v0.2 events MUST carry `protocol_version: "0.2"` until a separately approved protocol version takes effect.
