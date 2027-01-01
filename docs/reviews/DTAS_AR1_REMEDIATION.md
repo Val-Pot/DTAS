@@ -8,7 +8,7 @@ Status key:
 - **IMPLEMENTATION** — requires implementation and tests; not claimed complete by documentation.
 - **POLICY** — requires a durable Product Owner/project policy decision.
 - **EDITORIAL** — corrected in this branch.
-- **SCHEMA-GAP** — the event envelope schema exists, but one or more event-type payload schemas or their normative transition/authority/idempotency contracts remain incomplete.
+- **SCHEMA-GAP** — one or more event-type payload schemas or their normative transition/authority/idempotency contracts remain incomplete.
 
 ## Product Owner decisions
 
@@ -39,7 +39,7 @@ Decisions 1–6 below were explicitly approved by the Product Owner on 2027-01-0
 | AR1-02 | Collector and App credentials only in Ledger/control repository; source repos have no Ledger credentials | SPECIFIED; EXTERNAL + IMPLEMENTATION |
 | AR1-03 | No contributor/agent Ledger access; intake and projections; separate financial Ledger; ACL enforcement layers separated | SPECIFIED; EXTERNAL + IMPLEMENTATION |
 | AR1-04 | Sole writer, immutable event files, branch rules, manual external checkpoint | SPECIFIED; EXTERNAL + IMPLEMENTATION |
-| AR1-05 | Immutable events as sole source; canonical envelope, event catalogue, payload schemas, event authority/transition/idempotency contracts, JCS/SHA-256, projection versions | SPECIFIED (envelope + 43 payload schemas + contracts); IMPLEMENTATION (validator and writer tests) |
+| AR1-05 | Immutable events as sole source; canonical envelope, event catalogue, payload schemas, event authority/transition/idempotency contracts, JCS/SHA-256, projection versions | SCHEMA-GAP closed in PR #3 remediation: 49 payload schemas/contracts; IMPLEMENTATION (validator and writer tests) |
 | AR1-06 | Frozen Submission, repository/base/head/tree SHAs, Integration and tree-match rule | SPECIFIED; IMPLEMENTATION |
 | AR1-07 | Explicit mandatory Acceptance gates, Exception structure and non-waivable failed required check/open critical finding | SPECIFIED; IMPLEMENTATION |
 | AR1-08 | Required check tuple, App/workflow identity, head/tested/base SHA and workflow-definition SHA | SPECIFIED; IMPLEMENTATION |
@@ -92,3 +92,8 @@ Decisions 1–6 below were explicitly approved by the Product Owner on 2027-01-0
 This branch closes the **documentation/design pass** for AR1-01…AR1-36. It does not claim operational closure of P0/P1. Before Protocol v1.0 can be approved, the selected provider/deployment profile and its controls/residual risks must be evidenced, the normative changes independently reviewed, and the Phase 0 paper scenario completed. The self-hosted profile also requires tested off-host backup/restore and operator-security evidence. Implementation-level P0/P1 controls must then be implemented and tested in the corresponding phases before Phase 1 is considered complete.
 
 No runtime implementation, production deployment, Organization creation, plan purchase, or Protocol v1.0 approval is performed by this documentation change.
+
+
+## PR #3 review remediation
+
+The subsequent review of PR #3 identified additional gaps beyond the original AR1 register. The remediation is being tracked in `docs/DTAS_PR3_REVIEW_REMEDIATION.md`. These are not counted as newly closed merely because normative text was added: schema validation, negative fixtures and the paper end-to-end scenario must pass before the PR is considered ready.
