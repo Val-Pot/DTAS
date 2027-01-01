@@ -6,13 +6,13 @@
 
 Deliverables:
 - approved provider/deployment profile: managed GitHub or self-hosted Git service on VPS; for GitHub, Free with compensating controls is permitted and paid rulesets are optional; for self-hosting, VPS hardening, off-host backup and restore evidence are required;
-- canonical event envelope, event catalogue, JSON Schemas, JCS/SHA-256 and projection versioning;
+- canonical event envelope and strict payload JSON Schema for every event type, event authority/transition/idempotency contracts, JCS/SHA-256 and projection versioning;
 - single Ledger writer, pull collector, cursor and reconciliation design;
 - RoleGrant, Assignment and enforceable ACL;
 - RequirementBaseline, Submission, Integration and EvidenceBundle;
 - complete lifecycle transition tables;
 - acceptance gates, exception/dispute, time, cost, prompt-retention and evidence-retention policies;
-- all P0/P1 review findings closed with evidence;
+- all P0/P1 normative/design findings closed and independently reviewed; external/provider-specific and runtime controls are evidenced before the corresponding deployment or pilot exit, not claimed from documentation alone;
 - one paper end-to-end scenario;
 - recorded Product Owner approval of Protocol v1.0.
 
