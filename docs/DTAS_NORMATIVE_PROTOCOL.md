@@ -82,21 +82,22 @@ This protocol defines the rules for authorizing, recording, tracing, reviewing a
 
 ## 9. Submission and Acceptance
 
-1. A Submission is a frozen snapshot of one Work Block, its requirement baseline, policy version, repository base/head/tree SHAs, complete commit range, evidence, findings, criterion results and AI-usage declaration.
-2. Acceptance MUST refer to a specific Submission. An unstructured list of accepted SHAs is insufficient.
-3. Mandatory acceptance gates:
+1. A Submission is a frozen snapshot of one or more Work Blocks. For every included Work Block it pins the Work Block aggregate version, RequirementBaseline, stable criterion IDs and criterion results, together with the policy version, repository base/head/tree SHAs, complete commit range, evidence, findings and AI-usage declaration.
+2. Every PR/MR MUST be scoped to exactly one Work Block. A Submission MAY contain multiple Work Blocks only when it is explicitly marked indivisible and one all-or-nothing decision covers all included Work Blocks. Partial acceptance, selective exclusion or independent acceptance of a member Work Block is prohibited. The complete membership set is frozen before review.
+3. Acceptance MUST refer to a specific Submission. An unstructured list of accepted SHAs is insufficient.
+4. Mandatory acceptance gates:
    - all required checks succeeded for the exact Submission SHA and required check tuple;
    - no open blocking finding remains;
    - every criterion has pass/fail and evidence; every failed criterion blocks acceptance unless a permitted Exception explicitly applies;
    - requirement baseline and policy version are current;
    - every commit in base..head is traced or covered by a valid TraceabilityException;
    - evidence bundle is frozen and its acceptance-critical digests verify.
-4. A failing required check and an open critical finding are non-waivable in v1.0. They cannot be bypassed by Exception.
-5. Other exceptions require violation, risk, authorizing person, expiry where relevant, follow-up Work Block and effect on acceptance/metrics.
-6. Silence, merge, deployment, green badge or review-thread resolution MUST NOT imply acceptance.
-7. Acceptance decisions are immutable one-time events: ACCEPT, REJECT, CHANGES_REQUESTED or REVOKE. Revocation requires reason and authority. A later decision forms a linear supersession chain; two successor decisions from one predecessor are rejected.
-8. Integration after acceptance is recorded separately. Integrated tree must match accepted tree. If it differs, acceptance does not transfer; new verification and decision are required.
-9. Authority grant and policy version are captured with the decision. Delegation is written, scoped, time-bounded and cannot authorize self-acceptance of the delegate's own work.
+5. A failing required check and an open critical finding are non-waivable in v1.0. They cannot be bypassed by Exception.
+6. Other exceptions require violation, risk, authorizing person, expiry where relevant, follow-up Work Block and effect on acceptance/metrics.
+7. Silence, merge, deployment, green badge or review-thread resolution MUST NOT imply acceptance.
+8. Acceptance decisions are immutable one-time events: ACCEPT, REJECT, CHANGES_REQUESTED or REVOKE. Revocation requires reason and authority. A later decision forms a linear supersession chain; two successor decisions from one predecessor are rejected.
+9. Integration after acceptance is recorded separately. Integrated tree must match accepted tree. If it differs, acceptance does not transfer; new verification and decision are required.
+10. Authority grant and policy version are captured with the decision. Delegation is written, scoped, time-bounded and cannot authorize self-acceptance of the delegate's own work.
 
 ## 10. Access control and Ledger integrity
 
