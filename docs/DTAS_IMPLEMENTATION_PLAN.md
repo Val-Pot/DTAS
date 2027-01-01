@@ -5,7 +5,7 @@
 ## Phase 0 — Architecture and normative foundation
 
 Deliverables:
-- approved repository topology and deployment-profile evidence (GitHub Free with compensating controls is permitted; a plan with private-repository rulesets is optional);
+- approved provider/deployment profile: managed GitHub or self-hosted Git service on VPS; for GitHub, Free with compensating controls is permitted and paid rulesets are optional; for self-hosting, VPS hardening, off-host backup and restore evidence are required;
 - canonical event envelope, event catalogue, JSON Schemas, JCS/SHA-256 and projection versioning;
 - single Ledger writer, pull collector, cursor and reconciliation design;
 - RoleGrant, Assignment and enforceable ACL;
@@ -20,9 +20,9 @@ Exit: all Phase 0 acceptance criteria pass and the Product Owner records approva
 
 ## Phase 1 — Event Core and Ledger Controls
 
-Deliverables: schema validator, event catalogue, deterministic projection/upcaster framework, UUIDv7 event IDs, aggregate_version concurrency checks, sole writer, protected branch policy, pull collector, IngestionCursor, gap detection, RoleGrant/Assignment validation, external checkpoint procedure, tests, operator docs and end-to-end registration/ingestion scenario.
+Deliverables: schema validator, event catalogue, deterministic projection/upcaster framework, UUIDv7 event IDs, aggregate_version concurrency checks, sole writer, provider adapter contract and first provider adapter, protected branch policy, pull collector, IngestionCursor, gap detection, RoleGrant/Assignment validation, external checkpoint procedure, tests, operator docs and end-to-end registration/ingestion scenario.
 
-Acceptance: concurrent/stale transitions are rejected; source repository cannot write Ledger; collector resumes from cursor and reconciles missed events; the writer rejects event-file mutation/deletion; where supported, repository rules enforce those restrictions; the documented deployment profile accurately states its administrator-rewrite risk; an independent checkpoint detects a rewritten head.
+Acceptance: concurrent/stale transitions are rejected; source repository cannot write Ledger; provider adapter resumes from cursor and reconciles missed events; the writer rejects event-file mutation/deletion; where supported, repository rules enforce those restrictions; the deployment profile accurately states its administrative rewrite risk; independent checkpoints detect rewritten heads; self-hosted profile passes backup/restore and service-isolation tests.
 
 ## Phase 2 — Thin Work-to-Acceptance vertical slice
 
@@ -84,4 +84,4 @@ Each phase is one complete functional block including model, commands, ACL, test
 
 ## Explicit non-goals
 
-No VPS, external database, mandatory external Core/Auth API, automatic IDE capture, surveillance-based time inference, or automatic acceptance based solely on CI/merge.
+No external database, mandatory external Core/Auth API, automatic IDE capture, surveillance-based time inference, or automatic acceptance based solely on CI/merge. A self-hosted Git service is an allowed deployment profile, but VPS operations and its companion CI/task services are not supplied automatically by DTAS.
