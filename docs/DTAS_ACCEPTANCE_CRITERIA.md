@@ -35,7 +35,7 @@ Phase 0 is accepted only when all mandatory criteria below have durable evidence
 - [ ] Time measure, basis, approval, overlap, correction and dispute rules are explicit.
 - [ ] RateCard/CostRecord and billability policy are explicit.
 - [ ] Finding statuses, dispositions, assignment and independent verification are explicit.
-- [ ] Submission is frozen and Acceptance refers to exact requirement, repository, base/head/tree SHA and evidence.
+- [ ] Submission is frozen; every included Work Block and its baseline/criteria are pinned; every PR/MR maps to exactly one Work Block; multi-Work-Block Submission is explicitly indivisible and all-or-nothing; Acceptance refers to exact repository, base/head/tree SHA and evidence.
 - [ ] Required checks, blocking findings, criteria and traceability are mandatory gates.
 - [ ] Failed required check and open critical finding are non-waivable.
 - [ ] Silence, merge and deployment are not acceptance.
