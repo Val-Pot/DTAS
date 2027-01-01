@@ -1,98 +1,137 @@
-# DTAS Normative Accounting Protocol (draft v0.1)
+# DTAS Normative Accounting Protocol
 
-**Status: proposed; requires Product Owner approval. Not yet an implementation contract.**
+**Status: draft v0.2 — remediation candidate. Not approved as Protocol v1.0.**
 
-## 1. Purpose
+## 1. Purpose and normative language
 
-Define minimum rules for recording development work by humans and AI agents so that each accepted result can be traced to its requirements, prompts, actors, code changes, checks, reviews and corrections.
+This protocol defines the rules for authorizing, recording, tracing, reviewing and accepting software work by humans and AI agents. MUST, MUST NOT, SHOULD and MAY express requirement strength. This document becomes normative v1.0 only after explicit Product Owner approval and a recorded approval event.
 
-## 2. Normative language
+## 2. Source of truth and event rules
 
-The terms MUST, MUST NOT, SHOULD and MAY express requirement strength. This document is a draft until explicitly approved and versioned as normative.
+1. Immutable Ledger events are the only primary source of truth. Entity files and dashboards are projections.
+2. Every event MUST use the canonical envelope, event catalogue, JSON Schema and JCS/SHA-256 rules in the Data Model.
+3. Every event MUST identify claimed actor, authenticated principal, submitter, provenance and assurance level.
+4. Every aggregate transition MUST increment aggregate_version. Stale or unauthorized transitions MUST be rejected and logged.
+5. Corrections MUST append a new event referencing the original through corrects_event_id or supersedes_event_id.
+6. Unknown event types and invalid payloads MUST be rejected.
+7. One event per file, UUIDv7 IDs, one Ledger writer, serialized writes. Event order is Ledger commit sequence plus aggregate_version.
+8. The source repository is never authorized to write to a Project Ledger.
 
-## 3. Work authorization
+## 3. Requirements and Work Block authorization
 
-1. Work MUST be associated with an existing Work Block before it is counted as authorized project work.
-2. A Work Block MUST have an identified owner, scope, exclusions and testable acceptance criteria.
-3. The requirement baseline MUST be versioned before implementation starts.
-4. Scope or acceptance-criteria changes MUST create a new requirement version and an auditable change event.
-5. Emergency work performed before registration MUST be marked exceptional and retrospectively authorized; it MUST NOT be silently backdated.
+1. Every Work Block MUST reference an approved immutable RequirementBaseline and stable criterion IDs before work begins.
+2. A baseline MUST identify repository ID, path, source commit SHA, content digest, approver and policy version.
+3. Changes to requirements MUST create a new baseline and event. Affected Work Blocks move to re-baselining; work under the old baseline is not silently accepted against new criteria.
+4. Every Work Block MUST state scope, exclusions, owner, assignments, acceptance criteria and required checks.
+5. Emergency work MUST be explicitly marked exceptional and retrospectively authorized; it MUST NOT be backdated.
+6. GitHub Issues and Projects are projections. Their manual status changes do not change DTAS state.
 
 ## 4. Prompt accounting
 
-1. Each material prompt/request MUST have a unique Prompt ID.
-2. Prompt records MUST identify sender, recipient/executor, Work Block and time.
-3. Human and AI actors MUST be distinct.
-4. Material prompt content SHOULD be retained in the project-controlled ledger. If retention is prohibited, retain digest, metadata and reason.
-5. Prompt output, failure, refusal, retry and supersession SHOULD be recorded.
-6. A prompt is not proof that the requested work was completed.
+1. A material prompt is any human or agent instruction that materially changes implementation, test, design, diagnosis, acceptance or operational behavior. Routine acknowledgements and non-substantive conversation are not material.
+2. Prompt author, sender and executor MUST be separate fields. Every execution attempt, including failure, refusal, timeout and retry, MUST be recorded.
+3. PromptExecution MUST capture reported model/provider, tool, start/end, outcome, retry relation, outputs and usage when available.
+4. Full prompt content is stored separately from immutable event metadata, after secret scanning. Event records store opaque reference and salted digest.
+5. Retention and redaction policy MUST be set before collecting prompt payloads. Redaction requires credential rotation where applicable, payload removal/cryptographic erasure and a tombstone event.
+6. Submission MUST declare AI usage as none, recorded, partial or unrecorded. DTAS MUST show coverage and MUST NOT claim prompt completeness that cannot be independently verified.
+7. Prompt records are evidence of instructions and attempts, not proof of completed work.
 
-## 5. Code traceability
+## 5. Commit and PR traceability
 
-1. Each in-scope commit MUST link to one or more Work Blocks.
-2. Where a commit resulted from an identifiable prompt, it SHOULD link to the Prompt ID.
-3. PRs MUST state Work Block IDs and summarize included changes.
-4. Unlinked commits MUST be reported as traceability exceptions.
-5. Git author/committer fields MUST NOT alone be treated as conclusive proof of the human or agent who operated the tool.
-6. Force-pushes and rebases MUST preserve mapping to replaced commits where traceability is required.
+1. Every commit in the complete base..head range MUST be linked to at least one Work Block or a TraceabilityException with owner, disposition and due date.
+2. Direct pushes to the default branch MUST be reconciled and traced.
+3. Commit links MUST state relation (generated, assisted, informed, manual), asserted_by, provenance and assurance level.
+4. Commit trailers DTAS-WB and DTAS-Exec are hints; the Ledger collector validates them.
+5. Rebase, squash, cherry-pick, revert and merge relationships MUST be represented by CommitRelation. Patch ID is heuristic only.
+6. Rewritten history MUST retain mapping to original SHAs or an exported bundle of submitted refs. New SHA values require new CI evidence.
+7. A merge commit with conflict-resolution edits is an authoring change and MUST be linked to a Work Block.
+8. A PR MUST belong to one Work Block in v1.0. Multiple Work Blocks may be grouped only in one indivisible Submission with one all-or-nothing acceptance decision. Partial acceptance is not supported.
 
-## 6. Activity and time
+## 6. Activity, time and cost
 
-1. Human work time MUST be distinguished from machine runtime and elapsed calendar time.
-2. Start/end timestamps MUST NOT be interpreted as actual work duration without an explicit time basis.
-3. Self-reported, approved and machine-measured time MUST be separately identified.
-4. Every manual time entry MUST identify actor, Work Block, activity type, duration and source.
-5. Corrections MUST preserve the original entry and record an adjustment event.
-6. Rate, currency, billability and approval policy MUST be defined per project before cost metrics are treated as authoritative.
+1. Activity measure and evidence basis are separate. Measures: human_effort, agent_runtime, machine_runtime, waiting, elapsed. Basis: self_reported, measured, derived.
+2. GitHub-derived intervals MUST NOT be represented as human_effort.
+3. Human effort is self-reported and requires approval by a different authorized person. The author cannot approve their own time. A solo-project exception must be explicit and visibly lower assurance.
+4. Overlapping human-effort intervals for one actor are rejected unless a documented exception is approved. Duration_seconds is authoritative when both duration and interval are present; mismatch is flagged.
+5. Corrections append an adjustment that references and reverses or replaces the original record. They never overwrite the original.
+6. Activity may be linked to Submission and Finding to measure initial work and rework separately.
+7. Costs use effective-dated RateCards and CostRecords. Historical costs retain the rate ID and currency used at the time. Labor, AI usage, CI, fixed charges, taxes and other costs are separate categories.
+8. Rates and costs are stored in a separate restricted financial repository. Billability of rejected attempts, corrections, waiting and agent runtime is project policy and MUST be declared before the work begins.
+9. Disputed entries are excluded from approved totals until resolved; reports show disputed amounts separately.
 
-## 7. CI evidence
+## 7. CI Evidence
 
-1. Every CI evidence record MUST identify repository, workflow/run, attempt and exact head SHA.
-2. A successful result for an earlier SHA MUST NOT be used as proof for a later SHA.
-3. Required checks MUST be defined by the Work Block or project policy.
-4. Failed, cancelled, skipped and timed-out checks MUST remain visible.
-5. Expiring logs/artifacts MUST be summarized with stable metadata and digest in the Project Ledger before expiry where they are acceptance-critical.
+1. Required check identity is (repository_id, workflow_path, app_id, job_name), not check_name alone.
+2. Each attempt MUST record run ID, attempt, head_sha, tested_sha, base_sha where applicable, workflow_definition_sha, conclusion and capture time.
+3. For pull_request events, tested_sha may be a synthetic merge commit and MUST NOT be confused with head_sha.
+4. A required check passes only when the latest completed attempt for the exact required tuple and applicable SHA has successful conclusion. Failed, cancelled, skipped, timed-out and earlier rerun attempts remain visible.
+5. A change to workflow definitions in a Submission requires separate review. Privileged reusable workflows SHOULD be pinned by full SHA.
+6. Fork/untrusted PR code MUST NOT execute in a context with Ledger write credentials or other secrets.
+7. Acceptance-critical evidence metadata and reports MUST be captured immediately after completion. Digest is mandatory. Evidence Bundle is frozen with the Submission.
+8. Evidence retention MUST be no shorter than the contractual dispute period. The system distinguishes source verified, snapshot captured and source expired.
 
 ## 8. Review and correction
 
-1. Each actionable review finding MUST have a stable Finding ID.
-2. Severity, owner, status and affected Work Block MUST be recorded.
-3. A finding may be marked resolved only with a correction reference or an explicitly documented disposition (not-a-bug, accepted-risk, duplicate, obsolete).
-4. Resolution MUST be verified against the corrected code and relevant checks.
-5. Reopening a finding MUST preserve its previous resolution history.
+1. Every actionable finding has severity, blocking flag, assignee, affected Submission/WB and stable ID.
+2. Statuses are OPEN, IN_PROGRESS, RESOLVED_PENDING_VERIFICATION, VERIFIED, REOPENED, CLOSED_BY_DISPOSITION.
+3. Dispositions are NOT_A_BUG, DUPLICATE, OBSOLETE, ACCEPTED_RISK. Each requires reason, approver, policy version and, where relevant, expiry.
+4. The person who fixes a finding MUST NOT verify their own correction. A solo-project exception must be explicitly configured and disclosed.
+5. GitHub conversation resolution is only a source signal; it does not change DTAS finding status.
+6. High or critical accepted-risk dispositions require Product Owner approval. Reopen preserves the prior history.
+7. Correction links connect Finding → correction commit → Submission → verifier → CI evidence.
 
-## 9. Acceptance
+## 9. Submission and Acceptance
 
-1. Acceptance MUST be an explicit decision by the Product Owner or formally delegated authority.
-2. Merge, deployment, green CI or reviewer approval MUST NOT automatically imply acceptance.
-3. Acceptance MUST identify the frozen requirement version and exact accepted commit SHA(s).
-4. Required CI evidence and review findings MUST be evaluated.
-5. Exceptions MUST be explicit, justified and attributable to the decision maker.
-6. Rejection and request-for-changes MUST be recorded as decisions, not erased by later acceptance.
-7. A later change to accepted code MUST NOT mutate the historical acceptance record.
+1. A Submission is a frozen snapshot of one Work Block, its requirement baseline, policy version, repository base/head/tree SHAs, complete commit range, evidence, findings, criterion results and AI-usage declaration.
+2. Acceptance MUST refer to a specific Submission. An unstructured list of accepted SHAs is insufficient.
+3. Mandatory acceptance gates:
+   - all required checks succeeded for the exact Submission SHA and required check tuple;
+   - no open blocking finding remains;
+   - every criterion has pass/fail and evidence; every failed criterion blocks acceptance unless a permitted Exception explicitly applies;
+   - requirement baseline and policy version are current;
+   - every commit in base..head is traced or covered by a valid TraceabilityException;
+   - evidence bundle is frozen and its acceptance-critical digests verify.
+4. A failing required check and an open critical finding are non-waivable in v1.0. They cannot be bypassed by Exception.
+5. Other exceptions require violation, risk, authorizing person, expiry where relevant, follow-up Work Block and effect on acceptance/metrics.
+6. Silence, merge, deployment, green badge or review-thread resolution MUST NOT imply acceptance.
+7. Acceptance decisions are immutable one-time events: ACCEPT, REJECT, CHANGES_REQUESTED or REVOKE. Revocation requires reason and authority. A later decision forms a linear supersession chain; two successor decisions from one predecessor are rejected.
+8. Integration after acceptance is recorded separately. Integrated tree must match accepted tree. If it differs, acceptance does not transfer; new verification and decision are required.
+9. Authority grant and policy version are captured with the decision. Delegation is written, scoped, time-bounded and cannot authorize self-acceptance of the delegate's own work.
 
-## 10. Ledger integrity
+## 10. Access control and Ledger integrity
 
-1. Published events MUST be append-only.
-2. Corrections MUST be represented by new events referencing the superseded record.
-3. Event timestamps MUST distinguish occurrence time from recording time.
-4. Ingestion MUST be idempotent and deduplicate provider retries.
-5. Schema versions MUST be explicit.
-6. The system MUST preserve provenance and distinguish observed, self-reported, approved and inferred facts.
-7. Git protection SHOULD prohibit force pushes and deletion on ledger default branches and restrict bypass rights.
+1. Contributors and AI agents MUST NOT have direct read or write access to the Project Ledger. They submit through intake and receive authorized projections only.
+2. The only writer is the protected Ledger-side automation identity. It has read-only access to configured source repositories and write access to one Ledger repository.
+3. No Ledger credentials may exist in source repositories or source-side Actions.
+4. Branch rules MUST prohibit force-push and deletion and reject edits/deletions of existing event files. Required private-repository rulesets must be available on the selected GitHub plan; otherwise deployment is blocked.
+5. A manual external Ledger-head checkpoint MUST be issued after each Acceptance and retained by PO, contributor and auditor.
+6. Append-only is a technical control plus external tamper-evidence, not an absolute guarantee against administrator collusion.
+7. RoleGrant and Assignment are time-bounded and checked at event time. AI authority never exceeds the scoped human/project grant and does not replace accountable human attribution.
+8. Privileged Actions are pinned to full SHA. Untrusted PR code and artifacts are never executed or trusted in a secret-bearing context.
 
-## 11. Metrics integrity
+## 11. Metrics
 
-1. Metrics MUST be derived from primary ledger records.
-2. Missing data MUST be represented as unknown, not zero.
-3. Human effort, agent effort, machine runtime and elapsed time MUST be reported separately.
-4. Cost calculations MUST identify rate source, currency, period and included effort categories.
-5. Productivity comparisons MUST disclose scope and quality/acceptance outcomes; raw commit counts are not productivity measures.
+1. Metrics are versioned deterministic projections. Each metric states formula, numerator, denominator, scope, N:M allocation rule, coverage and unknown handling.
+2. Missing data is unknown, not zero. Incomplete prompt coverage is visible.
+3. Human effort, agent runtime, machine runtime, waiting and elapsed time remain separate.
+4. Cost reports disclose rate card, currency, effective date and included categories.
+5. Commit counts and token counts are not standalone productivity measures.
 
-## 12. Disputes and exceptions
+## 12. Exceptions, disputes, import and recovery
 
-Every disputed time entry, attribution, evidence gap or acceptance exception MUST be recorded with the claim, claimant, reviewer, decision and supporting evidence. The original record remains available.
+1. Exception and Dispute are explicit stateful records. Disputed time or cost is excluded from approved totals until decision.
+2. Imported records include source, original date, importer and reduced assurance level.
+3. Emergency work has an explicit retrospective authorization deadline.
+4. Ledger exports and restore tests are required before pilot acceptance.
+5. Ingestion gaps are explicit events and block Acceptance when they affect the Submission range.
 
 ## 13. Approval
 
-This draft becomes normative only after explicit Product Owner approval, assignment of a protocol version and a recorded approval event.
+Protocol v1.0 requires:
+- closure and evidence for all P0 and P1 findings;
+- Product Owner decisions recorded in a durable decision event;
+- successful paper end-to-end scenario;
+- all Phase 0 acceptance criteria evidenced;
+- explicit approval by Product Owner with protocol digest and version.
+
+This draft v0.2 is not itself an approval.
