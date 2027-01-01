@@ -1216,7 +1216,7 @@
         "sender_actor_id",
         "materiality",
         "content_ref",
-        "content_digest"
+        "salted_digest"
       ],
       "properties": {
         "prompt_id": {
@@ -1237,7 +1237,7 @@
         "content_ref": {
           "type": "string"
         },
-        "content_digest": {
+        "salted_digest": {
           "type": "string",
           "pattern": "^[a-f0-9]{64}$"
         }
