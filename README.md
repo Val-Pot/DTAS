@@ -6,13 +6,13 @@ DTAS is a GitHub-native, project-independent system for governing and tracing so
 
 DTAS records an auditable chain:
 
-**Technical specification → Prompt → Human/AI work → Commits → Pull request → CI evidence → Review → Corrections → Acceptance**
+**Requirements → Prompt → Human/AI execution → Commits → Submission → CI evidence → Review → Corrections → Acceptance → Integration**
 
-GitHub is the initial infrastructure. Git repositories hold normative documents and structured ledgers; Issues and Projects manage work; Actions and checks provide automation and evidence. The initial system requires no VPS or external database.
+GitHub is the initial infrastructure. Git repositories hold normative documents and structured ledgers; Issues and Projects provide operational projections; Actions and checks provide automation and evidence. No VPS or external database is required for the initial design.
 
 ## Status
 
-**Phase 1 — architecture and normative design.** No implementation code is authorized until the data model and accounting protocol are approved by the Product Owner.
+**Phase 0 — architecture and normative remediation.** Protocol v1.0 is not approved. Runtime implementation is not authorized until all P0/P1 review findings are closed, Phase 0 acceptance criteria are evidenced, and the Product Owner records approval of the exact protocol digest.
 
 ## Normative documents
 
@@ -23,34 +23,31 @@ GitHub is the initial infrastructure. Git repositories hold normative documents 
 - [Access control](docs/DTAS_ACL.md)
 - [Implementation plan](docs/DTAS_IMPLEMENTATION_PLAN.md)
 - [Acceptance criteria](docs/DTAS_ACCEPTANCE_CRITERIA.md)
+- [Review remediation register](docs/reviews/DTAS_AR1_REMEDIATION.md)
 
 ## Core principles
 
-1. A Work Block is the primary unit of planned and accepted work.
-2. Every recorded event has a stable DTAS identifier and source.
-3. Prompt, actor, commit, PR, CI run, review finding, correction and acceptance are explicitly linked.
-4. Human and AI activity are attributed separately.
-5. Elapsed time is not represented as worked time.
-6. CI evidence is bound to immutable commit SHA values.
+1. Work Block is the primary unit of planned work.
+2. Immutable events are the source of truth; entities and metrics are projections.
+3. Requirements, submissions, prompts, actors, commits, CI, findings and acceptance are explicitly linked.
+4. Human and AI activity are separately attributed.
+5. Elapsed time is never silently represented as worked time.
+6. CI evidence is bound to exact repository, workflow, attempt and SHA identity.
 7. Merge is not acceptance; acceptance is an explicit Product Owner decision.
-8. Published ledger events are append-only. Corrections are new events.
-9. Requirements and their changes are versioned.
-10. No intermediate PRs for partial functional blocks.
-
-## Initial implementation boundary
-
-The first stage produces and approves the architecture, data model, event protocol, ACL and implementation plan. It does not build a runtime, deploy infrastructure, or connect to external Core/Auth systems.
+8. Corrections append events; they do not rewrite prior facts.
+9. Contributors do not receive direct access to confidential Project Ledgers.
+10. Project-specific delivery policies are not universal DTAS product rules.
 
 ## Roles
 
-- Product Owner — owns product requirements, budget and final acceptance.
-- Architect — owns architecture and technical acceptance criteria.
-- Lead Developer — coordinates delivery and assigns work.
+- Product Owner — owns requirements, budget, policy decisions and final acceptance.
+- Architect — owns architecture and technical criteria.
+- Lead Developer — coordinates delivery and assignments.
 - Freelancer — performs assigned work.
-- AI Agent — performs explicitly attributed work under an authorized human/project context.
-- Auditor — reads and verifies evidence.
-- DTAS Automation — records and validates machine-observable events.
+- AI Agent — performs explicitly attributed work under a scoped human/project context.
+- Auditor — verifies assigned evidence.
+- Ledger Automation — validates and records machine-observable events.
 
 ## Repository conventions
 
-Normative documents live in `docs/`. Changes to normative rules require explicit review and approval by the Product Owner. Project-specific ledgers are kept separate from this core repository to preserve project isolation.
+Core contains protocol, schemas, reference automation and documentation only. Each project has a private Ledger repository. Financial data is separate where its confidentiality boundary differs. Normative changes require explicit Product Owner review and approval.
