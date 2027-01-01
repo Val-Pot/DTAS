@@ -32,7 +32,7 @@ The complete structural and payload JSON Schema is `schemas/event.schema.json`; 
 | `work_block.created` | Work Block absent → DRAFT; approved baseline and stable criteria required. | Product Owner / authorized lead | Work Block ID |
 | `work_block.transitioned` | Only transitions listed in DTAS_LIFECYCLES; state and expected version must match. | Role authorized for the specific transition | Work Block ID + aggregate version |
 | `work_block.cancelled` | Non-terminal Work Block → CANCELLED; reason required. | Product Owner / scoped delegate | Work Block ID + cancel operation |
-| `prompt.created` | New material prompt record; content is secret-scanned before acceptance. | Authenticated prompt author/sender or authorized intake service | prompt ID + content digest |
+| `prompt.created` | New material prompt record; content is secret-scanned before acceptance. | Authenticated prompt author/sender or authorized intake service | prompt ID + salted content digest |
 | `prompt.execution_started` | Registered prompt → new execution attempt; retry is a new execution. | Authenticated executor / authorized agent runtime | execution ID |
 | `prompt.execution_finished` | Started execution → one terminal outcome; a terminal attempt cannot be overwritten. | Authenticated executor / authorized agent runtime | execution ID + finish |
 | `prompt.content_redacted` | Existing prompt payload → redaction tombstone; erase/remove payload and retain safe audit metadata. | Product Owner / privacy-authorized operator | prompt ID + redaction operation |
