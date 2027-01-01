@@ -61,11 +61,11 @@ Each event type MUST have a JSON Schema with required payload fields, allowed tr
 
 ### Project and repository
 `Project(project_id, name, ledger_repository_id, owner_actor_id, status, policy_version_id, timezone)`.
-`RepositoryLink(project_id, github_repository_id, node_id, role, valid_from_event_id, valid_to_event_id?)`.
+`RepositoryLink(project_id, provider_id, provider_instance_id, immutable_repository_id, provider_node_id?, role, valid_from_event_id, valid_to_event_id?)`.
 GitHub numeric repository ID and node ID are canonical; owner/name and URL are mutable labels.
 
 ### Actor, RoleGrant and Assignment
-`Actor(actor_id, kind, display_name, github_user_id?, github_login_snapshot?, agent_role?, active)`.
+`Actor(actor_id, kind, display_name, provider_identity_refs[], display_name_snapshot?, agent_role?, active)`. Provider identity refs contain provider_id, provider_instance_id and immutable principal ID; logins/usernames are display snapshots.
 A human GitHub user ID is immutable identity; login is a display snapshot. An AI agent is a distinct actor. Model/provider/version is recorded per PromptExecution, not as mutable identity.
 `RoleGrant(grant_id, actor_id, role, scope_type, scope_id, granted_by, valid_from, valid_until?, revoked_at?, authority_event_id)`.
 `Assignment(assignment_id, work_block_id, actor_id, role, assigned_by, valid_from, valid_until?, status)`.
@@ -101,7 +101,7 @@ Relation: `generated`, `assisted`, `informed`, `manual`.
 Links are N:M through individual link records, not parallel flat arrays. Commit trailers `DTAS-WB` and `DTAS-Exec` are hints and are verified by collector.
 `CommitRelation(relation_id, repository_id, from_sha, to_sha, relation_type, asserted_by, provenance)`.
 Relation types: `rebased_to`, `squashed_into`, `cherry_picked_from`, `reverted_by`, `merged_by`. Patch ID is an optional heuristic, never proof. Evidence is never transferred to a new SHA.
-`PullRequestRef(provider, repository_id, number, head_sha, base_sha, state, merged_at?, merge_sha?, work_block_id)`.
+`ReviewRequestRef(provider_id, provider_instance_id, repository_id, object_id, number_or_key?, head_sha, base_sha, state, merged_at?, merge_sha?, work_block_id)`. This covers PR/MR equivalents without making a provider-specific number globally unique.
 A PR belongs to one Work Block in v1.0. Several Work Blocks may share a frozen Submission only when they have one indivisible decision and no partial acceptance.
 
 ### Submission and Integration
@@ -112,8 +112,8 @@ AI usage declaration: `none`, `recorded`, `partial`, `unrecorded`. Coverage is e
 Acceptance applies to a frozen Submission, not an arbitrary list of commit SHAs. If integrated tree differs from the accepted tree, new verification and a new decision are required.
 
 ### CI evidence and bundle
-`CIEvidence(evidence_id, repository_id, workflow_path, app_id, job_name, run_id, attempt, event, head_sha, tested_sha, base_sha?, workflow_definition_sha, conclusion, started_at, completed_at, captured_at, source_status, report_refs[], digest)`.
-Required-check policy key is (repository_id, workflow_path, app_id, job_name). For pull_request events, head_sha and tested_sha are stored separately; the tested merge commit is not silently substituted for the submitted head. The latest completed attempt is the decision input; earlier attempts remain visible.
+`CIEvidence(evidence_id, provider_id, provider_instance_id, repository_id, workflow_path, runner_or_app_identity, job_name, run_id, attempt, event, head_sha, tested_sha, base_sha?, workflow_definition_sha, conclusion, started_at, completed_at, captured_at, source_status, report_refs[], digest)`. For non-GitHub CI, workflow_path and runner_or_app_identity identify the immutable pipeline/configuration and runner identity.
+Required-check policy key is (provider_id, provider_instance_id, repository_id, workflow_path, runner_or_app_identity, job_name). For pull_request events, head_sha and tested_sha are stored separately; the tested merge commit is not silently substituted for the submitted head. The latest completed attempt is the decision input; earlier attempts remain visible.
 `EvidenceBundle(bundle_id, submission_id, created_at, item_refs[], sha256_manifest_ref, retention_policy_id)`. Acceptance-critical digests are mandatory.
 
 ### Review Finding and Acceptance
