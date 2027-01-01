@@ -69,7 +69,7 @@ GitHub conversation resolution alone never changes DTAS finding state.
 ## 6. Acceptance
 
 Acceptance is an immutable one-time decision, not a mutable workflow entity:
-`ACCEPT`, `REJECT`, `CHANGES_REQUESTED`, `REVOKE`.
+`ACCEPT`, `REJECT`, `CHANGES_REQUESTED`. Revocation is a separate `acceptance.revoked` event, not a decision outcome.
 A decision records exact Submission, the complete frozen Work Block membership set, actor, authority grant, policy version, rationale, exceptions and timestamp. For a multi-Work-Block Submission, the decision applies to all members as one indivisible unit. No DRAFT/SUBMITTED state exists on the immutable decision record; review workflow belongs to Submission.
 
 A decision may be superseded only by one successor. Two successor decisions from one predecessor are rejected. Revocation requires reason and authority. A later code change creates a new Submission; it does not inherit acceptance. Integration is separately recorded and must match the accepted tree.
