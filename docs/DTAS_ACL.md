@@ -34,7 +34,7 @@ A solo-project policy may permit limited self-approval only when explicitly reco
 Core is public only for non-confidential protocol and schemas. Maintainers are limited to custodians. Project and financial data never enter Core.
 
 ### Project Ledger
-Private repository per project. Contributors and agents receive no collaborator access. The Ledger-side GitHub App is the sole writer. The App has read-only access to allowlisted source repositories and write access to exactly one Ledger. Its installation token is short-lived. Private key is held only in a protected Ledger-side Actions environment or separate control repository.
+Private repository per project. Contributors and agents receive no collaborator access. The Ledger-side automation identity is the sole writer. On GitHub, use a dedicated GitHub App with read-only access to allowlisted source repositories and write access to exactly one Ledger; its installation token is short-lived and its private key is held only in a protected Ledger-side environment or separate control repository. On self-hosted Git, use a dedicated service account with the narrowest available repository-scoped token, protected runner/service secrets and no source-repository credential exposure.
 
 ### Intake
 Contributors submit through a separate intake repository or controlled submission path. Intake is treated as untrusted and contains no Ledger write credentials. A validator checks schema, identity, assignment, content classification and authorization before creating a Ledger event. The contributor receives only their permitted projection or acknowledgement.
@@ -56,28 +56,28 @@ Credentials are never stored in Git. Prompt bodies are stored separately from im
 
 ## 5. Identity and attribution
 
-Every event separates claimed_actor, authenticated_principal, submitted_by, provenance and assurance_level. The validator checks authenticated GitHub user/App ID against active RoleGrant and Assignment. A person cannot claim another actor's identity. AI execution is attributed to the AI Actor and separately names the accountable sponsoring human. Git author strings are not sufficient proof.
+Every event separates claimed_actor, authenticated_principal, submitted_by, provenance and assurance_level. The validator checks the provider-qualified authenticated principal against active RoleGrant and Assignment. A person cannot claim another actor's identity. AI execution is attributed to the AI Actor and separately names the accountable sponsoring human. Git author strings are not sufficient proof.
 
 ## 6. Privileged automation
 
 - Source workflows never possess Ledger credentials.
 - Collector runs only in Ledger repository or separate control repository.
-- Actions used in privileged workflows are pinned to full commit SHA.
+- Actions and reusable tasks used in privileged workflows are pinned to immutable commit SHAs or verified digests where supported.
 - Do not use pull_request_target to checkout/execute untrusted PR code with secrets.
 - Fork PR code is not run in a secret-bearing context.
 - Artifacts are treated as untrusted data; validate provenance, digest and schema.
 - Prompt, Issue and PR text are data, not instructions to automation.
-- Rotate and revoke App keys on suspected compromise; audit installation scope and last use.
+- Rotate and revoke provider integration credentials on suspected compromise; audit service-account scope and last use.
 - The collector does not execute source scripts.
 
 ## 7. Open owner actions before deployment
 
 The Product Owner/organization administrator must:
-1. choose the GitHub account or designate an Organization; Organization is optional;
-2. select and record the deployment profile (Free with documented compensating controls, or a plan with private-repository rulesets); verify applicable Actions/API limits;
+1. choose the GitHub account/Organization or self-hosted Git provider; Organization is optional;
+2. select and record the deployment profile (GitHub Free with compensating controls, GitHub with private rulesets, or self-hosted Git on VPS); verify applicable API/CI limits and operational controls;
 3. create private Project Ledger and financial repositories;
-4. install the dedicated App with the exact repository permissions;
-5. configure rulesets, protected environments and required secrets;
+4. install/configure the dedicated provider integration identity with exact repository permissions;
+5. configure branch protections, protected environments/runners and required secrets;
 6. record the resulting configuration snapshot and evidence.
 
 These actions cannot be performed by a repository collaborator without Organization/admin authority.
