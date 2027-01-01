@@ -113,6 +113,9 @@ for (const type of eventTypes) {
   if (!["project","actor","role_grant","assignment","requirement","work_block","prompt","prompt_execution","activity","commit","traceability_exception","pull_request","submission","integration","evidence_bundle","policy_version","ci_attempt","ci_evidence","finding","acceptance","ingestion_cursor","ingestion_gap","exception","dispute","checkpoint"].includes(aggregateType)) throw new Error("Unknown aggregate_type for " + type + ": " + aggregateType);
   const variant = variants.find((x) => x.properties.event_type.const === type);
   const defName = variant.properties.payload.$ref.replace(/^#\/\$defs\//, "");
+  const mappingEvent = structuredClone(base);
+  mappingEvent.event_type = type;
+  mappingEvent.payload = sample(schema.$defs[defName]);
   const props = schema.$defs[defName].properties || {};
   if (aggregateId.startsWith("payload.")) {
     const field = aggregateId.slice(8);
@@ -126,12 +129,12 @@ for (const type of eventTypes) {
     if (!envelope.properties.project_id) throw new Error("Envelope is missing project_id");
   } else throw new Error("Unrecognized aggregate mapping expression for " + type + ": " + aggregateId);
   const parts = aggregateId.includes(":") ? aggregateId.split(":") : [aggregateId];
-  const values = parts.map((part) => part.startsWith("payload.") ? event.payload[part.slice(8)] : part === "project_id" ? event.project_id : event.payload[part]);
+  const values = parts.map((part) => part.startsWith("payload.") ? mappingEvent.payload[part.slice(8)] : part === "project_id" ? mappingEvent.project_id : mappingEvent.payload[part]);
   if (values.some((value) => value === undefined || value === null)) throw new Error(type + " aggregate mapping cannot resolve all components");
   const resolved = parts.length === 1 ? String(values[0]) : values.map((value) => { const v = String(value); return Buffer.byteLength(v, "utf8") + ":" + v; }).join("");
-  event.aggregate_type = aggregateType;
-  event.aggregate_id = resolved;
-  if (event.aggregate_type !== aggregateType || event.aggregate_id !== resolved) throw new Error(type + " aggregate identity resolution failed");
+  mappingEvent.aggregate_type = aggregateType;
+  mappingEvent.aggregate_id = resolved;
+  if (mappingEvent.aggregate_type !== aggregateType || mappingEvent.aggregate_id !== resolved) throw new Error(type + " aggregate identity resolution failed");
 }
 const emptyChecks = structuredClone(base);
 emptyChecks.event_type = "policy_version.created";
