@@ -43,7 +43,7 @@ Contributors submit through a separate intake repository or controlled submissio
 Rates, cost records and payment status are stored separately, private to PO and explicitly authorized finance roles. Project contributors do not receive read access by default.
 
 ### GitHub plan and branch rules
-Target deployment is a GitHub Organization and plan that supports required rulesets for private repositories. Rulesets MUST prohibit force push and deletion, require the protected writer path, and prevent edits/deletions of existing event files. If current plan cannot enforce these controls, v1.0 deployment is blocked. Organization creation, plan purchase and billing are external owner/admin actions.
+Deployment is GitHub-plan-neutral. GitHub Free is an allowed starting profile. Where private-repository rulesets are available, configure them to prohibit force push/deletion and prevent edits/deletions of existing event files. Where they are unavailable, the writer/validator enforce these invariants at application level and external checkpoints provide tamper evidence; administrators may still rewrite history, so do not claim platform-enforced immutability. Record the chosen profile and accepted residual risk. GitHub Team or another plan with private-repository rulesets is an optional stronger enforcement profile, not a prerequisite. Organization creation/designation and billing remain owner/admin actions.
 
 ## 4. Data classification and retention
 
@@ -74,7 +74,7 @@ Every event separates claimed_actor, authenticated_principal, submitted_by, prov
 
 The Product Owner/organization administrator must:
 1. create or designate the GitHub Organization;
-2. select a plan that supports required private-repository rulesets and Actions/API limits;
+2. select and record the deployment profile (Free with documented compensating controls, or a plan with private-repository rulesets); verify applicable Actions/API limits;
 3. create private Project Ledger and financial repositories;
 4. install the dedicated App with the exact repository permissions;
 5. configure rulesets, protected environments and required secrets;
