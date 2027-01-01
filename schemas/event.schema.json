@@ -1917,7 +1917,6 @@
         "policy_version_id",
         "ai_usage",
         "repository_snapshots",
-        "criterion_results",
         "evidence_bundle_id",
         "work_block_memberships"
       ],
@@ -1986,11 +1985,6 @@
             },
             "additionalProperties": false
           }
-        },
-        "criterion_results": {
-          "type": "array",
-          "maxItems": 0,
-          "description": "Criterion results are recorded only by independent criterion.assessed events after review begins."
         },
         "evidence_bundle_id": {
           "type": "string"
