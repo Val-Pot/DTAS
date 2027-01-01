@@ -1,6 +1,6 @@
 # DTAS — Development Traceability & Acceptance System
 
-DTAS is a GitHub-native, project-independent system for governing and tracing software development performed by people and AI agents.
+DTAS is a Git-native, project-independent system for governing and tracing software development performed by people and AI agents. GitHub is the first supported integration target; a self-hosted Git service on the owner's VPS is an alternative deployment profile.
 
 ## Purpose
 
@@ -8,7 +8,7 @@ DTAS records an auditable chain:
 
 **Requirements → Prompt → Human/AI execution → Commits → Submission → CI evidence → Review → Corrections → Acceptance → Integration**
 
-GitHub is the initial infrastructure. Git repositories hold normative documents and structured ledgers; Issues and Projects provide operational projections; Actions and checks provide automation and evidence. No VPS or external database is required for the initial design.
+Git repositories hold normative documents and structured ledgers. DTAS supports two infrastructure profiles: managed GitHub, or a self-hosted Git service on an owner-controlled VPS (for example Forgejo or Gitea). A Git service alone does not provide the complete workflow: PR/MR review, issue/project tracking, CI and automation must be supplied by the selected platform or companion services. The event model and accounting protocol remain provider-neutral.
 
 ## Status
 
@@ -50,4 +50,4 @@ GitHub is the initial infrastructure. Git repositories hold normative documents 
 
 ## Repository conventions
 
-Core contains protocol, schemas, reference automation and documentation only. Each project has a private Ledger repository. Financial data is separate where its confidentiality boundary differs. Normative changes require explicit Product Owner review and approval.
+Core contains protocol, schemas, reference automation and documentation only. Each project has a private Ledger repository. Financial data is separate where its confidentiality boundary differs. Source-control and CI integrations are provider adapters; the chosen deployment profile and its trust boundary are recorded per project. Normative changes require explicit Product Owner review and approval.

@@ -10,12 +10,12 @@ This protocol defines the rules for authorizing, recording, tracing, reviewing a
 
 1. Immutable Ledger events are the only primary source of truth. Entity files and dashboards are projections.
 2. Every event MUST use the canonical envelope, event catalogue, JSON Schema and JCS/SHA-256 rules in the Data Model.
-3. Every event MUST identify claimed actor, authenticated principal, submitter, provenance and assurance level.
+3. Every event MUST identify claimed actor, authenticated principal, submitter, provenance and assurance level. Provider-specific identities MUST be qualified by provider and provider-instance ID; a username alone is not a globally stable identity.
 4. Every aggregate transition MUST increment aggregate_version. Stale or unauthorized transitions MUST be rejected and logged.
 5. Corrections MUST append a new event referencing the original through corrects_event_id or supersedes_event_id.
 6. Unknown event types and invalid payloads MUST be rejected.
 7. One event per file, UUIDv7 IDs, one Ledger writer, serialized writes. Event order is Ledger commit sequence plus aggregate_version.
-8. The source repository is never authorized to write to a Project Ledger.
+8. The source repository is never authorized to write to a Project Ledger. Git-provider and companion-service references MUST include provider, provider-instance, immutable object ID and source revision where available.
 
 ## 3. Requirements and Work Block authorization
 
@@ -24,7 +24,7 @@ This protocol defines the rules for authorizing, recording, tracing, reviewing a
 3. Changes to requirements MUST create a new baseline and event. Affected Work Blocks move to re-baselining; work under the old baseline is not silently accepted against new criteria.
 4. Every Work Block MUST state scope, exclusions, owner, assignments, acceptance criteria and required checks.
 5. Emergency work MUST be explicitly marked exceptional and retrospectively authorized; it MUST NOT be backdated.
-6. GitHub Issues and Projects are projections. Their manual status changes do not change DTAS state.
+6. Provider-native issue/project systems are projections. Their manual status changes do not change DTAS state.
 
 ## 4. Prompt accounting
 
@@ -50,7 +50,7 @@ This protocol defines the rules for authorizing, recording, tracing, reviewing a
 ## 6. Activity, time and cost
 
 1. Activity measure and evidence basis are separate. Measures: human_effort, agent_runtime, machine_runtime, waiting, elapsed. Basis: self_reported, measured, derived.
-2. GitHub-derived intervals MUST NOT be represented as human_effort.
+2. Provider-derived intervals MUST NOT be represented as human_effort.
 3. Human effort is self-reported and requires approval by a different authorized person. The author cannot approve their own time. A solo-project exception must be explicit and visibly lower assurance.
 4. Overlapping human-effort intervals for one actor are rejected unless a documented exception is approved. Duration_seconds is authoritative when both duration and interval are present; mismatch is flagged.
 5. Corrections append an adjustment that references and reverses or replaces the original record. They never overwrite the original.
@@ -61,10 +61,10 @@ This protocol defines the rules for authorizing, recording, tracing, reviewing a
 
 ## 7. CI Evidence
 
-1. Required check identity is (repository_id, workflow_path, app_id, job_name), not check_name alone.
+1. Required check identity is (provider_id, provider_instance_id, repository_id, workflow_path, runner_or_app_identity, job_name), not check_name alone. For non-GitHub CI, workflow_path and runner_or_app_identity map to immutable pipeline/configuration identity.
 2. Each attempt MUST record run ID, attempt, head_sha, tested_sha, base_sha where applicable, workflow_definition_sha, conclusion and capture time.
-3. For pull_request events, tested_sha may be a synthetic merge commit and MUST NOT be confused with head_sha.
-4. A required check passes only when the latest completed attempt for the exact required tuple has successful conclusion and is bound to the frozen Submission. For a push event, tested_sha MUST equal head_sha. For a pull_request event, tested_sha may be GitHub's synthetic merge commit only when the recorded head_sha equals the Submission head_sha and base_sha equals the frozen Submission base_sha. Failed, cancelled, skipped, timed-out and earlier rerun attempts remain visible.
+3. For pull-request events, tested_sha may be a synthetic merge commit and MUST NOT be confused with head_sha; provider-specific merge-ref semantics are recorded explicitly.
+4. A required check passes only when the latest completed attempt for the exact required tuple has successful conclusion and is bound to the frozen Submission. For a push event, tested_sha MUST equal head_sha. For a pull-request event, a provider-generated merge commit may be used only when the recorded head_sha equals the Submission head_sha and base_sha equals the frozen Submission base_sha. Failed, cancelled, skipped, timed-out and earlier rerun attempts remain visible.
 5. A change to workflow definitions in a Submission requires separate review. Privileged reusable workflows SHOULD be pinned by full SHA.
 6. Fork/untrusted PR code MUST NOT execute in a context with Ledger write credentials or other secrets.
 7. Acceptance-critical evidence metadata and reports MUST be captured immediately after completion. Digest is mandatory. Evidence Bundle is frozen with the Submission. A workflow-definition change in the Submission must be separately reviewed; the workflow_definition_sha is retained for every attempt.
@@ -107,7 +107,7 @@ This protocol defines the rules for authorizing, recording, tracing, reviewing a
 5. A manual external Ledger-head checkpoint MUST be issued after each Acceptance and retained by PO, contributor and auditor.
 6. Append-only is a technical control plus external tamper-evidence, not an absolute guarantee against administrator collusion.
 7. RoleGrant and Assignment are time-bounded and checked at event time. AI authority never exceeds the scoped human/project grant and does not replace accountable human attribution.
-8. Privileged Actions are pinned to full SHA. Untrusted PR code and artifacts are never executed or trusted in a secret-bearing context.
+8. Privileged automation actions and reusable tasks are pinned to immutable versions or digests where supported. Untrusted PR code and artifacts are never executed or trusted in a secret-bearing context.
 
 ## 11. Metrics
 
