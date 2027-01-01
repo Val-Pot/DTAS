@@ -132,7 +132,7 @@ Acceptance is an immutable one-time decision. Revocation and supersession are se
 `IngestionCursor(provider_id, provider_instance_id, immutable_repository_id, stream, cursor_value, last_reconciled_at, version, source_revision?)`; `Gap(gap_id, provider_id, provider_instance_id, immutable_repository_id, stream, affected_range, reason, detected_at, resolution_event_id?)`. Cursor and Gap identities are provider-qualified; repository owner/name and URL are not identity keys.
 
 ### PolicyVersion
-`PolicyVersion(policy_version_id, policy_digest, effective_at, approved_by, approval_event_id, supersedes_policy_version_id?)`.
+`PolicyVersion(policy_version_id, policy_digest, effective_at, approved_by, approval_event_id, required_checks[], supersedes_policy_version_id?)`. Each required-check tuple is exactly `(provider_id, provider_instance_id, repository_id, workflow_path, runner_or_app_identity, job_name)` and uses the same field names as `CIEvidence`.
 A Submission and Acceptance retain the exact policy version used. Old events are read through explicit versioned upcasters; source events are never rewritten.
 
 ## 5. Relationships and cardinality
@@ -180,7 +180,7 @@ A Submission retains a durable reference bundle for all source SHAs in its base.
 
 `PullRequest(provider_id, provider_instance_id, repository_id, pull_request_id, work_block_id, head_sha, base_sha)` is observed by `pull_request.observed`. Every PR/MR maps to exactly one Work Block; duplicate or multi-Work-Block mappings are rejected.
 
-`PolicyVersion(policy_version_id, version, content_digest, effective_at, required_checks[])` is immutable. `required_checks` is a non-empty set of exact provider/repository/check/workflow tuples.
+`PolicyVersion(policy_version_id, version, content_digest, effective_at, required_checks[])` is immutable. `required_checks` is a non-empty set of exact `(provider_id, provider_instance_id, repository_id, workflow_path, runner_or_app_identity, job_name)` tuples.
 
 `EvidenceBundle(evidence_bundle_id, submission_id, items[], digest)` is immutable and non-empty. `submission.review_started` binds the Submission to its frozen EvidenceBundle.
 
