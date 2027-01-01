@@ -1729,7 +1729,6 @@
         "work_block_id",
         "relation",
         "asserted_by",
-        "execution_id",
         "provider_id",
         "provider_instance_id"
       ],
@@ -1771,7 +1770,57 @@
           "minLength": 1
         }
       },
-      "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: commit.linked."
+      "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: commit.linked.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "enum": [
+                  "generated",
+                  "assisted"
+                ]
+              }
+            },
+            "required": [
+              "relation"
+            ]
+          },
+          "then": {
+            "required": [
+              "execution_id"
+            ],
+            "properties": {
+              "execution_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "manual"
+              }
+            },
+            "required": [
+              "relation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "execution_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      ]
     },
     "commit_relation_recorded": {
       "type": "object",
