@@ -117,14 +117,14 @@ for (const type of eventTypes) {
   mappingEvent.event_type = type;
   mappingEvent.payload = sample(schema.$defs[defName]);
   const props = schema.$defs[defName].properties || {};
-  if (aggregateId.startsWith("payload.")) {
-    const field = aggregateId.slice(8);
-    if (!props[field]) throw new Error(type + " mapping references missing payload." + field);
-  } else if (aggregateId.includes(":")) {
+  if (aggregateId.includes(":")) {
     for (const field of aggregateId.split(":")) {
       if (field.startsWith("payload.") && !props[field.slice(8)]) throw new Error(type + " mapping references missing " + field);
       if (!field.startsWith("payload.") && !props[field]) throw new Error(type + " mapping references missing payload." + field);
     }
+  } else if (aggregateId.startsWith("payload.")) {
+    const field = aggregateId.slice(8);
+    if (!props[field]) throw new Error(type + " mapping references missing payload." + field);
   } else if (aggregateId === "project_id") {
     if (!envelope.properties.project_id) throw new Error("Envelope is missing project_id");
   } else throw new Error("Unrecognized aggregate mapping expression for " + type + ": " + aggregateId);
