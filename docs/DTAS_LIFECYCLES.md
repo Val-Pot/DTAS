@@ -21,6 +21,7 @@ Alternative states: `BLOCKED`, `CHANGES_REQUESTED`, `REJECTED`, `CANCELLED`, `CL
 - Active state → BLOCKED: authorized actor; blocker and reason required. BLOCKED → prior active state: authorized actor; blocker resolved.
 - Any non-terminal state → CANCELLED: PO/authorized delegate; reason required.
 - READY/ASSIGNED/IN_PROGRESS/SUBMITTED/UNDER_REVIEW → REBASELINING: requirement baseline changed; new consent and criteria snapshot required.
+- ACCEPTED → CLOSED: Product Owner/authorized lead; post-acceptance administrative close with reason required.
 - REJECTED/CANCELLED/CLOSED are terminal for that attempt. A new attempt uses a new Submission or Work Block version; historical state is preserved.
 
 Submission projection states:
@@ -37,13 +38,13 @@ A Work Block may participate in multiple Submissions over time. A single Submiss
 
 ## 2. Prompt and PromptExecution
 
-Prompt content lifecycle: `DRAFT → REGISTERED → REDACTED` (redaction is a separate tombstone event; the original event remains).
+Prompt content lifecycle: `DRAFT → REGISTERED → REDACTED` (`prompt.created` records REGISTERED; redaction is a separate tombstone event and the original event remains).
 PromptExecution outcomes: `SUCCESS`, `PARTIAL`, `FAILED`, `REFUSED`, `TIMED_OUT`, `UNKNOWN`.
 Every execution attempt is recorded. Retry creates a new execution with retry_of_execution_id; it does not mutate the prior attempt. Supersession is a relation/event, not a terminal state that erases history.
 
 ## 3. Activity
 
-Approval lifecycle: `RECORDED → SUBMITTED_FOR_APPROVAL → APPROVED`; alternative outcomes `REJECTED`, `DISPUTED`, `ADJUSTED`.
+Approval lifecycle: `PENDING_APPROVAL → APPROVED`; alternative outcomes `REJECTED`, `DISPUTED`, `ADJUSTED`. `activity.recorded` creates the entry in PENDING_APPROVAL; no separate submit-for-approval event is required.
 - Author records an entry.
 - A different authorized actor approves or rejects human_effort.
 - A dispute suspends inclusion in approved totals until decided.
@@ -63,6 +64,7 @@ Other terminal dispositions: `CLOSED_BY_DISPOSITION` with reason `NOT_A_BUG`, `D
 - IN_PROGRESS → RESOLVED_PENDING_VERIFICATION: fixer supplies correction commit and evidence.
 - RESOLVED_PENDING_VERIFICATION → VERIFIED: a different authorized verifier checks corrected code and relevant CI.
 - Any closed state → REOPENED: PO or authorized reviewer with reason; prior history retained.
+- REOPENED → IN_PROGRESS: assignee or authorized lead; new correction attempt begins.
 - ACCEPTED_RISK for high/critical severity requires PO approval and expiry/follow-up where relevant.
 GitHub conversation resolution alone never changes DTAS finding state.
 
