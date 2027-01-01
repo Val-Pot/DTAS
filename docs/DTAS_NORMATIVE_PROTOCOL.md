@@ -22,7 +22,7 @@ This protocol defines the rules for authorizing, recording, tracing, reviewing a
 1. Every Work Block MUST reference an approved immutable RequirementBaseline and stable criterion IDs before work begins.
 2. A baseline MUST identify repository ID, path, source commit SHA, content digest, approver and policy version.
 3. Changes to requirements MUST create a new baseline and event. Affected Work Blocks move to re-baselining; work under the old baseline is not silently accepted against new criteria.
-4. Every Work Block MUST state scope, exclusions, owner, assignments, acceptance criteria and required checks.
+4. Every Work Block MUST state scope, exclusions, owner, assignments, acceptance criteria and required checks. Every PolicyVersion MUST carry a non-empty set of provider-qualified required-check tuples; an empty set is invalid.
 5. Emergency work MUST be explicitly marked exceptional and retrospectively authorized; it MUST NOT be backdated.
 6. Provider-native issue/project systems are projections. Their manual status changes do not change DTAS state.
 
@@ -86,7 +86,7 @@ This protocol defines the rules for authorizing, recording, tracing, reviewing a
 2. Every PR/MR MUST be scoped to exactly one Work Block. A Submission MAY contain multiple Work Blocks only when it is explicitly marked indivisible and one all-or-nothing decision covers all included Work Blocks. Partial acceptance, selective exclusion or independent acceptance of a member Work Block is prohibited. The complete membership set is frozen before review.
 3. Acceptance MUST refer to a specific Submission. An unstructured list of accepted SHAs is insufficient.
 4. Mandatory acceptance gates:
-   - all required checks succeeded for the exact Submission SHA and required check tuple;
+   - all checks in the non-empty union of PolicyVersion and stricter project/repository required-check tuples succeeded for the exact Submission SHA and exact provider-instance/repository/check/workflow identity; missing or skipped checks fail;
    - no open blocking finding remains, and no open critical finding remains regardless of its blocking flag;
    - every criterion has pass/fail and evidence; every failed criterion blocks acceptance unless a permitted Exception explicitly applies;
    - requirement baseline and policy version are current;
@@ -136,3 +136,16 @@ Protocol v1.0 requires:
 - explicit approval by Product Owner with protocol digest and version.
 
 This draft v0.2 is not itself an approval.
+
+
+## 14. Bootstrap and event integrity addendum
+
+The first event is a narrowly authorized `project.registered` bootstrap event, not an ordinary RoleGrant-authorized write. It is followed by immutable `actor.registered` for the Product Owner and the initial owner `role_granted`. The bootstrap grant is single-use, time-limited, independently audited and revoked after the initial grant. No other domain event is accepted before that sequence completes.
+
+Every envelope contains a unique `idempotency_key`; the writer enforces uniqueness per project and rejects key reuse with a different canonical payload. Event type determines exactly one aggregate_type/aggregate_id mapping; caller-supplied mismatches are rejected. Provider-observed commit and PR events always include provider_id, provider_instance_id and immutable repository_id.
+
+A prompt is bound to one Work Block. A commit link references a PromptExecution when generated or assisted by that execution; `execution_id: null` is permitted only for a manual commit. PR/MR observations bind each PR to exactly one Work Block. EvidenceBundle and PolicyVersion are immutable events. Criterion assessments occur only after review starts and must be authored by an independent reviewer.
+
+Critical finding disposition is constrained: `ACCEPTED_RISK` is prohibited. `NOT_A_BUG` and `DUPLICATE` require independent reviewer evidence and authority; Critical findings additionally require a second independent Product Owner approval. These dispositions cannot be used to bypass an open-Critical acceptance gate.
+
+Human effort cannot use basis `derived`. Every activity record includes evidence references. Event schemas validate date-time formats with format assertion enabled by the required validator configuration. Protocol version is pinned to `0.2` for this draft.
