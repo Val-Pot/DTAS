@@ -84,3 +84,7 @@ The Product Owner/provider administrator must:
 6. record the resulting configuration snapshot and evidence.
 
 These actions cannot be performed by a repository collaborator without Organization/admin authority.
+
+### Actor registration after bootstrap
+
+The one-time bootstrap principal may register only the initial Product Owner Actor. Once the initial owner RoleGrant is durable and bootstrap credentials are revoked, additional Actor identities are registered by the Product Owner or a project administrator holding an active, project-scoped `actor.register` grant. Registration does not itself grant project roles; a separate `role_granted` event is required.
