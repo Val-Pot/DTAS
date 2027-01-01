@@ -147,3 +147,40 @@ The writer rejects an event whose envelope aggregate identity does not match thi
 
 Every commit event MUST identify `provider_id`, `provider_instance_id`, and immutable `repository_id`. Commit identity is the tuple `(provider_id, provider_instance_id, repository_id, commit_sha)`. Commit relation vocabulary is exactly `rebased_to`, `squashed_into`, `cherry_picked_from`, `reverted_by`, `merged_into`; legacy aliases are rejected.
 
+
+
+## 7. Exhaustive event-to-aggregate mapping
+
+The writer MUST derive and verify the envelope aggregate identity using this complete table. No event may choose an arbitrary aggregate type or ID.
+
+| Event type(s) | aggregate_type | aggregate_id |
+|---|---|---|
+| `project.registered`, `project.repository_linked`, `project.policy_changed` | `project` | `project_id` |
+| `actor.registered` | `actor` | `payload.actor_id` |
+| `role_granted`, `role_revoked` | `role_grant` | `payload.grant_id` |
+| `assignment.created`, `assignment.changed` | `assignment` | `payload.assignment_id` |
+| `requirement.baseline_approved`, `requirement.changed` | `requirement` | `payload.requirement_id` |
+| `work_block.created`, `work_block.transitioned`, `work_block.cancelled` | `work_block` | `payload.work_block_id` |
+| `prompt.created`, `prompt.content_redacted` | `prompt` | `payload.prompt_id` |
+| `prompt.execution_started`, `prompt.execution_finished` | `prompt_execution` | `payload.execution_id` |
+| `activity.recorded`, `activity.approved`, `activity.rejected`, `activity.disputed`, `activity.adjusted` | `activity` | `payload.activity_id` |
+| `commit.observed`, `commit.linked`, `commit.relation_recorded` | `commit` | `provider_instance_id:repository_id:commit_sha` (relation event uses source commit SHA) |
+| `traceability.exception_recorded` | `traceability_exception` | `payload.exception_id` |
+| `pull_request.observed` | `pull_request` | `provider_instance_id:repository_id:pull_request_id` |
+| `submission.frozen`, `submission.review_started`, `submission.withdrawn` | `submission` | `payload.submission_id` |
+| `submission.integrated` | `integration` | `payload.submission_id:payload.repository_id:payload.integrated_sha` |
+| `evidence_bundle.created` | `evidence_bundle` | `payload.evidence_bundle_id` |
+| `policy_version.created` | `policy_version` | `payload.policy_version_id` |
+| `criterion.assessed` | `submission` | `payload.submission_id` |
+| `ci.attempt_observed` | `ci_attempt` | `provider_instance_id:repository_id:run_id:attempt:job_name` |
+| `ci.evidence_captured` | `ci_evidence` | `payload.evidence_id` |
+| `finding.opened`, `finding.assigned`, `finding.transitioned`, `finding.dispositioned` | `finding` | `payload.finding_id` |
+| `acceptance.decided` | `acceptance` | `payload.acceptance_id` |
+| `acceptance.revoked`, `acceptance.superseded` | `acceptance` | `payload.acceptance_id` |
+| `ingestion.cursor_advanced` | `ingestion_cursor` | `provider_instance_id:immutable_repository_id:stream` |
+| `ingestion.gap_detected` | `ingestion_gap` | `payload.gap_id` |
+| `exception.recorded` | `exception` | `payload.exception_id` |
+| `dispute.opened`, `dispute.decided` | `dispute` | `payload.dispute_id` |
+| `checkpoint.exported` | `checkpoint` | `payload.checkpoint_id` |
+
+All compound IDs use a canonical unambiguous encoding (length-prefixed UTF-8 components, not delimiter concatenation). This mapping is part of the protocol contract and MUST have one positive and one negative writer test per event family.
