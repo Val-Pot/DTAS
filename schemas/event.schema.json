@@ -1688,7 +1688,9 @@
         "repository_id",
         "commit_sha",
         "parent_shas",
-        "observed_ref"
+        "observed_ref",
+        "provider_id",
+        "provider_instance_id"
       ],
       "properties": {
         "repository_id": {
@@ -1706,6 +1708,14 @@
         },
         "observed_ref": {
           "type": "string"
+        },
+        "provider_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provider_instance_id": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: commit.observed."
@@ -1719,7 +1729,9 @@
         "work_block_id",
         "relation",
         "asserted_by",
-        "execution_id"
+        "execution_id",
+        "provider_id",
+        "provider_instance_id"
       ],
       "properties": {
         "repository_id": {
@@ -1749,6 +1761,14 @@
             "null"
           ],
           "minLength": 1
+        },
+        "provider_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provider_instance_id": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: commit.linked."
@@ -1761,7 +1781,9 @@
         "source_commit_sha",
         "target_commit_sha",
         "relation",
-        "asserted_by"
+        "asserted_by",
+        "provider_id",
+        "provider_instance_id"
       ],
       "properties": {
         "repository_id": {
@@ -1786,6 +1808,14 @@
         },
         "asserted_by": {
           "type": "string"
+        },
+        "provider_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provider_instance_id": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: commit.relation_recorded."
@@ -2520,7 +2550,11 @@
         "violation",
         "risk",
         "authorizing_actor_id",
-        "reason"
+        "reason",
+        "subject_type",
+        "subject_id",
+        "exception_type",
+        "effect"
       ],
       "properties": {
         "exception_id": {
@@ -2549,6 +2583,33 @@
           "type": [
             "string",
             "null"
+          ]
+        },
+        "subject_type": {
+          "enum": [
+            "project",
+            "work_block",
+            "submission",
+            "finding",
+            "activity",
+            "policy_version",
+            "evidence_bundle"
+          ]
+        },
+        "subject_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exception_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "effect": {
+          "enum": [
+            "allow",
+            "defer",
+            "reduce_assurance",
+            "record_only"
           ]
         }
       },
