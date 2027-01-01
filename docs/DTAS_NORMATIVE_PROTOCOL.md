@@ -61,7 +61,7 @@ This protocol defines the rules for authorizing, recording, tracing, reviewing a
 
 ## 7. CI Evidence
 
-1. Required check identity is (provider_id, provider_instance_id, repository_id, workflow_path, runner_or_app_identity, job_name), not check_name alone. For non-GitHub CI, workflow_path and runner_or_app_identity map to immutable pipeline/configuration identity.
+1. Required check identity is exactly (provider_id, provider_instance_id, repository_id, workflow_path, runner_or_app_identity, job_name). PolicyVersion and each `ci.attempt_observed` event use these same six fields; `check_name` and `workflow_identity` are not alternate identifiers. For non-GitHub CI, workflow_path and runner_or_app_identity map to immutable pipeline/configuration identity.
 2. Each attempt MUST record run ID, attempt, head_sha, tested_sha, base_sha where applicable, workflow_definition_sha, conclusion and capture time.
 3. For pull-request events, tested_sha may be a synthetic merge commit and MUST NOT be confused with head_sha; provider-specific merge-ref semantics are recorded explicitly.
 4. A required check passes only when the latest completed attempt for the exact required tuple has successful conclusion and is bound to the frozen Submission. For a push event, tested_sha MUST equal head_sha. For a pull-request event, a provider-generated merge commit may be used only when the recorded head_sha equals the Submission head_sha and base_sha equals the frozen Submission base_sha. Failed, cancelled, skipped, timed-out and earlier rerun attempts remain visible.
@@ -140,12 +140,12 @@ This draft v0.2 is not itself an approval.
 
 ## 14. Bootstrap and event integrity addendum
 
-The first event is a narrowly authorized `project.registered` bootstrap event, not an ordinary RoleGrant-authorized write. It is followed by immutable `actor.registered` for the Product Owner and the initial owner `role_granted`. The bootstrap grant is single-use, time-limited, independently audited and revoked after the initial grant. No other domain event is accepted before that sequence completes.
+The first event is a narrowly authorized `project.registered` bootstrap event, not an ordinary RoleGrant-authorized write. It is followed by immutable `actor.registered` for the Product Owner and the initial owner `role_granted`. The bootstrap grant is single-use, time-limited, independently audited and revoked after the initial grant. No other domain event is accepted before that sequence completes. Afterward, additional Actors may be registered by the Product Owner or project administrator holding active scoped `actor.register` authority.
 
 Every envelope contains a unique `idempotency_key`; the writer enforces uniqueness per project and rejects key reuse with a different canonical payload. Event type determines exactly one aggregate_type/aggregate_id mapping; caller-supplied mismatches are rejected. Provider-observed commit and PR events always include provider_id, provider_instance_id and immutable repository_id.
 
 A prompt is bound to one Work Block. A commit link references a PromptExecution when generated or assisted by that execution; `execution_id: null` is permitted only for a manual commit. PR/MR observations bind each PR to exactly one Work Block. EvidenceBundle and PolicyVersion are immutable events. Criterion assessments occur only after review starts and must be authored by an independent reviewer.
 
-Critical finding disposition is constrained: `ACCEPTED_RISK` is prohibited. `NOT_A_BUG` and `DUPLICATE` require independent reviewer evidence and authority; Critical findings additionally require a second independent Product Owner approval. These dispositions cannot be used to bypass an open-Critical acceptance gate.
+Critical finding disposition is constrained using severity from the original immutable `finding.opened` event, never from the disposition request. `ACCEPTED_RISK` is prohibited for Critical. Every disposition carries independent reviewer approval and evidence; any Critical disposition, including `OBSOLETE`, additionally requires separate Product Owner approval by an actor different from the reviewer. One Product Owner is sufficient: the reviewer and Product Owner are the two distinct approvers. These dispositions cannot be used to bypass an open-Critical acceptance gate.
 
 Human effort cannot use basis `derived`. Every activity record includes evidence references. Event schemas validate date-time formats with format assertion enabled by the required validator configuration. Protocol version is pinned to `0.2` for this draft.
