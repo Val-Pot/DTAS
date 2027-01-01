@@ -80,17 +80,18 @@ GitHub Issues and Projects are operational projections only. Manual status chang
 
 ## 6. Pull ingestion and reconciliation
 
-A Ledger-side workflow polls each configured source repository on schedule and on manual dispatch. It persists an IngestionCursor per source and event family. The cursor advances only after all discovered source objects have been validated and durably recorded.
+A Ledger-side workflow polls each configured source repository on schedule and on manual dispatch. It persists an IngestionCursor per source and event family. The cursor advances only after all discovered source objects have been validated and durably recorded. Each cursor is scoped to a provider instance, immutable repository ID and event family; it stores provider pagination/source revision state, last successful reconciliation time and a monotonic cursor version.
 
 The collector:
 1. reads the current cursor and last observed source state;
 2. fetches commits, PRs, reviews, check suites/runs, workflow metadata and relevant issue metadata;
 3. normalizes objects using immutable provider IDs and repository IDs;
 4. computes deterministic deduplication keys from provider, repository ID, object ID, event/action, and immutable source revision;
-5. appends new events;
-6. performs periodic full reconciliation over configured ranges and current PR/check state;
-7. emits `ingestion.gap_detected` when an expected object cannot be reconstructed or a cursor gap is found;
-8. retains failed poll attempts and retry state.
+5. appends new events through the sole writer and verifies durable commit before acknowledging the page;
+6. advances the cursor only when every discovered object is durably recorded or represented by an explicit Gap;
+7. performs periodic full reconciliation independent of webhook delivery and cursor progress over configured commit ranges, direct pushes, PR/MR state, reviews, all required CI attempts and workflow-definition changes;
+8. emits `ingestion.gap_detected` when an expected object cannot be reconstructed or a cursor gap is found;
+9. retains failed poll attempts and retry state. Failed writes never advance the cursor; replay uses deterministic idempotency keys.
 
 Scheduled automation is not assumed to run at an exact time. Manual dispatch is available for recovery. The collector processes all outstanding source changes after the cursor, not only the event that woke it. Force-push is prohibited on pilot working branches; if a source history rewrite is observed, the collector records a gap/rewrite event and requires explicit reconciliation.
 
