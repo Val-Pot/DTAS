@@ -1,6 +1,6 @@
 # PR #3 Review Remediation
 
-**Status:** schema, contract and fixture remediation is present on branch HEAD `f94edf82ec41a2a4cddafc089a0fb696c4410814`. GitHub Actions run #63 passed: 49 positive event fixtures, 49 aggregate mappings, 7 negative counterexamples, `npm ci`, and `npm audit` with zero vulnerabilities. This PR does not implement a runtime writer, collector, provider adapter or operational ACL enforcement. All writer-only invariants below remain unimplemented until a writer exists and receives runtime tests.
+**Status:** schema, contract and fixture remediation is present on branch HEAD `3e72a13308621069d280b57ee31bb7dd6f0a963d`. GitHub Actions run #72 passed: 49 positive event fixtures, 49 aggregate mappings, 9 negative counterexamples, `npm ci`, and `npm audit` with zero vulnerabilities. This PR does not implement a runtime writer, collector, provider adapter or operational ACL enforcement. All writer-only invariants below remain unimplemented until a writer exists and receives runtime tests.
 
 ## P0 closure requirements
 
