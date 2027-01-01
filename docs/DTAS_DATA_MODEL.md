@@ -82,7 +82,7 @@ A baseline is immutable. WorkBlock references baseline ID and stable criterion I
 Status is computed from events and Submission/Acceptance history; it is not edited directly.
 
 ### Prompt and PromptExecution
-`Prompt(prompt_id, author_actor_id, work_block_id, content_ref?, salted_digest?, content_status, created_event_id)`.
+`Prompt(prompt_id, author_actor_id, sender_actor_id, work_block_id, content_ref?, salted_digest?, content_status, created_event_id)`. Prompt author and intake sender are distinct identities; PromptExecution separately records the sender and executor for each run.
 `PromptExecution(execution_id, prompt_id, sender_actor_id, executor_actor_id, model_id_as_reported?, tool_id?, started_at, finished_at?, outcome, retry_of_execution_id?, output_refs[], usage?, provenance)`.
 Outcomes: `success`, `partial`, `failed`, `refused`, `timed_out`, `unknown`. Failed and retried executions are first-class records. Prompt author, sender and executor are distinct roles.
 
@@ -106,7 +106,7 @@ A PR belongs to one Work Block in v1.0. Several Work Blocks may share a frozen S
 
 ### Submission and Integration
 `Submission(submission_id, indivisible, created_by, created_at, policy_version_id, ai_usage, status_projection)`. The included Work Block IDs are derived from immutable SubmissionWorkBlock membership records, not maintained as a second authoritative list. Submission status is derived from immutable freeze/review/withdrawal/decision events; it is not directly mutable.
-`SubmissionWorkBlock(submission_id, work_block_id, work_block_aggregate_version, requirement_baseline_id, criterion_ids[], membership_digest)`. This immutable membership record pins the complete member set and each Work Block's authorization baseline at freeze time. The `indivisible` flag MUST be true whenever `work_block_ids` contains more than one member; it MUST be false for a single-Work-Block Submission unless a project policy explicitly chooses to mark it indivisible.
+`SubmissionWorkBlock(submission_id, work_block_id, work_block_aggregate_version, requirement_baseline_id, criterion_ids[], membership_digest)`. This immutable membership record pins the complete member set and each Work Block's authorization baseline at freeze time. The `indivisible` flag MUST be true whenever the membership set contains more than one Work Block; it MUST be false for a single-Work-Block Submission unless a project policy explicitly chooses to mark it indivisible.
 A Submission contains one or more Work Blocks. For each included Work Block, an immutable SubmissionWorkBlock membership record pins its Work Block aggregate version, RequirementBaseline ID and stable criterion IDs; the Submission freezes the complete membership set and criterion results. A Submission with one Work Block is the default. Multiple Work Blocks are permitted only when the Submission is explicitly marked indivisible and has one all-or-nothing Acceptance decision; partial acceptance is prohibited.
 Per repository snapshot: `repository_id, base_sha, head_sha, tree_sha, commit_shas[]`. Each repository snapshot is associated with the included Work Block(s) whose changes it contains. Every PR/MR remains scoped to exactly one Work Block. Submission also references evidence bundle, CI evidence, findings and traceability exceptions.
 AI usage declaration: `none`, `recorded`, `partial`, `unrecorded`. Coverage is explicit; DTAS does not claim completeness that it cannot verify.
@@ -121,7 +121,7 @@ Required-check policy key is (provider_id, provider_instance_id, repository_id, 
 ### Review Finding and Acceptance
 `ReviewFinding(finding_id, work_block_id, submission_id?, pr_ref, review_ref, author_actor_id, assignee_actor_id?, severity, blocking, status, disposition?, opened_at)`.
 Disposition includes reason, approver, expiry and policy version. Verifier must differ from fixer, except the explicit solo-project policy. Provider review-thread resolution alone does not change finding status.
-`Acceptance(acceptance_id, submission_id, decision, decision_maker_id, authority_grant_id, policy_version_id, decided_at, rationale, exception_ids[], supersedes_acceptance_id?)`. Decision is `ACCEPT`, `REJECT` or `CHANGES_REQUESTED`; revocation and supersession are separate events and never rewrite the original decision.
+`Acceptance(acceptance_id, submission_id, decision, decision_maker_id, authority_grant_id, policy_version_id, decided_at, rationale, exception_ids[])`. Decision is `ACCEPT`, `REJECT` or `CHANGES_REQUESTED`; revocation and supersession are separate events and never rewrite the original decision.
 Acceptance is an immutable one-time decision. Revocation and supersession are separate events.
 
 ### Exceptions, disputes and ingestion
