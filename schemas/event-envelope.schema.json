@@ -78,6 +78,7 @@
       "additionalProperties": false,
       "required": [
         "provider",
+        "provider_instance_id",
         "kind",
         "id"
       ],
@@ -87,10 +88,8 @@
           "minLength": 1
         },
         "provider_instance_id": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string",
+          "minLength": 1
         },
         "kind": {
           "type": "string",
