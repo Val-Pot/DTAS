@@ -4,7 +4,7 @@ Source review: DTAS Architecture Review 1, dated 2027-01-01. The original report
 
 Status key:
 - **SPECIFIED** — normative/documentary defect corrected in this branch.
-- **EXTERNAL** — requires Organization owner/admin or GitHub plan/configuration action.
+- **EXTERNAL** — requires provider/VPS owner/admin configuration or deployment action.
 - **IMPLEMENTATION** — requires implementation and tests; not claimed complete by documentation.
 - **POLICY** — requires a durable Product Owner/project policy decision.
 - **EDITORIAL** — corrected in this branch.
@@ -15,7 +15,7 @@ The following design defaults follow the reviewer's recommendations and are appl
 
 | # | Decision | Target decision | Remaining proof/action |
 |---|---|---|---|
-| 1 | Account and plan | GitHub Organization is an optional operating choice; GitHub Free is an allowed starting profile. A plan with private-repository rulesets provides stronger preventive enforcement but is not mandatory. | **EXTERNAL/POLICY:** PO/admin must designate the account/Organization and record the deployment profile, limits and residual risk; no paid-plan purchase is required. |
+| 1 | Git hosting | Managed GitHub or self-hosted Git service on an owner-controlled VPS are both allowed profiles. GitHub Free is permitted; paid private rulesets are optional. Initial self-hosted candidates are Forgejo/Gitea. | **EXTERNAL/POLICY:** PO/admin selects the provider profile. Self-hosting additionally requires VPS hardening, isolated credentials/runners, off-host backups and restore evidence. |
 | 2 | Freelancer access to Ledger | No direct Ledger access; intake and authorized projections only | Specified in ARCH/ACL; implement and test in Phase 1. |
 | 3 | Ledger topology | One private Ledger per project; separate restricted financial Ledger | Specified; create repositories and permissions during onboarding. |
 | 4 | Acceptance authority | PO accepts; written, scoped, time-bounded delegate allowed; delegate cannot accept own work | Specified in ACL/PROTO; PO must name any delegate in project policy. |
@@ -51,7 +51,7 @@ The following design defaults follow the reviewer's recommendations and are appl
 | AR1-10 | Cursor reconciliation, deterministic deduplication, gap event and force-push handling | SPECIFIED; IMPLEMENTATION |
 | AR1-11 | UUIDv7, one event per file, one writer, aggregate_version and serialized retry | SPECIFIED; IMPLEMENTATION |
 | AR1-12 | Requirement/RequirementBaseline, stable criteria, source commit/digest and re-baselining | SPECIFIED; IMPLEMENTATION |
-| AR1-13 | Core without project data, per-project Ledger, repository numeric ID/node ID and versioned mapping | SPECIFIED; EXTERNAL + IMPLEMENTATION |
+| AR1-13 | Core without project data, per-project Ledger, provider-qualified immutable repository identity and versioned mapping | SPECIFIED; EXTERNAL + IMPLEMENTATION |
 | AR1-14 | Claimed/authenticated/submitted identities, provenance and assurance; accountable human for agent | SPECIFIED; IMPLEMENTATION |
 | AR1-15 | RoleGrant, Assignment, time bounds and separation-of-duties controls | SPECIFIED; IMPLEMENTATION |
 | AR1-16 | Prompt vs PromptExecution; author/sender/executor, retries, failures and usage | SPECIFIED; IMPLEMENTATION |
@@ -77,7 +77,7 @@ The following design defaults follow the reviewer's recommendations and are appl
 | AR1-31 | Immutable GitHub user ID; model captured per PromptExecution | SPECIFIED; Phase 1/3 |
 | AR1-32 | PolicyVersion, schema version and upcaster rules; Submission/Acceptance pin policy | SPECIFIED; Phase 1 |
 | AR1-33 | Dispute/Exception lifecycle, metric treatment and import assurance level | SPECIFIED; Phase 5/8 |
-| AR1-34 | Full-SHA pinning, no privileged untrusted checkout, artifact-as-data, prompt-injection boundary | SPECIFIED; Phase 6 |
+| AR1-34 | Immutable version/digest pinning, no privileged untrusted checkout, artifact-as-data, prompt-injection boundary | SPECIFIED; Phase 6 |
 
 ### P3
 
@@ -88,6 +88,6 @@ The following design defaults follow the reviewer's recommendations and are appl
 
 ## Exit status
 
-This branch closes the **documentation/design pass** for AR1-01…AR1-36. It does not claim operational closure of P0/P1. Before Protocol v1.0 can be approved, the selected deployment profile and its controls/residual risks must be evidenced, the normative changes independently reviewed, and the Phase 0 paper scenario completed. Implementation-level P0/P1 controls must then be implemented and tested in the corresponding phases before Phase 1 is considered complete.
+This branch closes the **documentation/design pass** for AR1-01…AR1-36. It does not claim operational closure of P0/P1. Before Protocol v1.0 can be approved, the selected provider/deployment profile and its controls/residual risks must be evidenced, the normative changes independently reviewed, and the Phase 0 paper scenario completed. The self-hosted profile also requires tested off-host backup/restore and operator-security evidence. Implementation-level P0/P1 controls must then be implemented and tested in the corresponding phases before Phase 1 is considered complete.
 
 No runtime implementation, production deployment, Organization creation, plan purchase, or Protocol v1.0 approval is performed by this documentation change.
