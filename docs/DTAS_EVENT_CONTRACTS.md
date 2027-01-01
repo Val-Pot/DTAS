@@ -75,6 +75,8 @@ The writer MUST evaluate all gates against the exact frozen Submission in one se
 - RequirementBaseline and PolicyVersion remain current;
 - every commit in the complete base..head range is linked or covered by a valid TraceabilityException;
 - EvidenceBundle is frozen and every acceptance-critical digest verifies;
+- each included Work Block has exactly one unique SubmissionWorkBlock membership record; the frozen membership set contains no duplicate Work Block IDs;
+- every criterion result references a criterion pinned by that same Work Block's membership record; all required criteria have exactly one result and evidence;
 - all Work Blocks in a multi-Work-Block Submission are accepted or rejected together;
 - the decision-maker has current authority and is not the author/executor of any included work.
 
