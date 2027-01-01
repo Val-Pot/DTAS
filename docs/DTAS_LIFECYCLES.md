@@ -27,8 +27,8 @@ Alternative states: `BLOCKED`, `CHANGES_REQUESTED`, `REJECTED`, `CANCELLED`, `CL
 Submission projection states:
 `FROZEN → UNDER_REVIEW → DECISION_PENDING → DECIDED`.
 Alternative terminal state: `WITHDRAWN`, allowed only before an Acceptance decision.
-- FROZEN → UNDER_REVIEW: validator confirms the frozen membership, baseline, criteria, source SHAs and evidence bundle.
-- UNDER_REVIEW → DECISION_PENDING: required review and criterion results are complete; the Acceptance gate evaluator may run.
+- FROZEN → UNDER_REVIEW: validator confirms frozen membership, baselines, source SHAs and EvidenceBundle; an independent reviewer appends `submission.review_started`.
+- UNDER_REVIEW → DECISION_PENDING: every stable criterion has exactly one independent `criterion.assessed` result with evidence; submitter-provided criterion results are prohibited.
 - FROZEN/UNDER_REVIEW/DECISION_PENDING → WITHDRAWN: Submission author or Product Owner; reason required; no Acceptance decision exists.
 - DECISION_PENDING → DECIDED: one immutable Acceptance decision event is appended. ACCEPT, REJECT and CHANGES_REQUESTED are decision outcomes, not mutable Submission states.
 - A correction after REJECT or CHANGES_REQUESTED requires a new Submission; the prior Submission and decision remain immutable.
@@ -53,7 +53,9 @@ Approval lifecycle: `PENDING_APPROVAL → APPROVED`; alternative outcomes `REJEC
 
 ## 4. Pull request and CI
 
-PR state is mirrored from GitHub as source metadata. A PR is scoped to one Work Block for v1.0. Every CI attempt is an independent event with exact run, attempt, workflow identity, head/tested/base SHAs and workflow-definition SHA. Rerun does not overwrite prior attempt.
+PR/MR state is mirrored by `pull_request.observed` using provider instance, immutable repository ID and immutable PR ID. Every PR/MR maps to exactly one Work Block; mapping to zero or multiple Work Blocks is rejected. The Submission validator checks that each repository snapshot's included Work Block IDs agree with the observed PR/MR mappings.
+
+Every PolicyVersion MUST contain at least one required check tuple. Empty required-check sets are invalid. The acceptance gate evaluates the union of policy-required and stricter project/repository-required tuples. Missing, skipped, cancelled, neutral, timed-out, stale or SHA-mismatched checks fail the gate. Every CI attempt is an independent event with exact run, attempt, workflow identity, head/tested/base SHAs and workflow-definition SHA. Rerun does not overwrite prior attempt.
 
 ## 5. Review Finding
 
@@ -65,7 +67,7 @@ Other terminal dispositions: `CLOSED_BY_DISPOSITION` with reason `NOT_A_BUG`, `D
 - RESOLVED_PENDING_VERIFICATION → VERIFIED: a different authorized verifier checks corrected code and relevant CI.
 - Any closed state → REOPENED: PO or authorized reviewer with reason; prior history retained.
 - REOPENED → IN_PROGRESS: assignee or authorized lead; new correction attempt begins.
-- ACCEPTED_RISK for high/critical severity requires PO approval and expiry/follow-up where relevant.
+- `ACCEPTED_RISK` is prohibited for Critical severity. `NOT_A_BUG` and `DUPLICATE` require independent reviewer authority and evidence; for Critical, a second independent PO approval is required. Critical cannot be dispositioned in a way that bypasses the non-waivable acceptance gate.
 GitHub conversation resolution alone never changes DTAS finding state.
 
 ## 6. Acceptance
@@ -88,3 +90,12 @@ Separation-of-duties defaults:
 - Product Owner or delegate cannot accept a Submission containing work they authored or executed;
 - delegate cannot accept work they authored or executed.
 Any solo-project exception is explicit, scoped and visibly lower assurance. AI review is advisory and cannot replace mandatory human review.
+
+
+## 8. Project bootstrap
+
+Bootstrap is the sole exception to the normal active Actor + RoleGrant precondition: (1) a one-time authenticated control-plane principal appends `project.registered`; (2) `actor.registered` records the Product Owner's immutable provider identity; (3) the bootstrap grant appends the initial owner `role_granted`; (4) the bootstrap credential is revoked. No Work Block, prompt, review or acceptance event is allowed before the owner grant is durable. Bootstrap is single-use, scoped, time-limited and separately audited.
+
+## 9. Policy and evidence lifecycle
+
+PolicyVersion is created as an immutable `policy_version.created` event and MUST include a non-empty required-check set. EvidenceBundle is frozen by `evidence_bundle.created` with item digests. Submission enters review only through `submission.review_started`; criterion outcomes are recorded only by independent `criterion.assessed` events. Submitter-authored criterion outcomes in `submission.frozen` are invalid.
