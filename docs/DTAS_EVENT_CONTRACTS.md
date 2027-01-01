@@ -57,8 +57,8 @@ The complete structural and payload JSON Schema is `schemas/event.schema.json`; 
 | `acceptance.decided` | Frozen, eligible Submission → ACCEPT / REJECT / CHANGES_REQUESTED; all gates checked atomically. | Product Owner or valid scoped delegate, never an author/executor of included work | Submission ID + decision sequence |
 | `acceptance.revoked` | Existing acceptance → revoked; reason and authority required; does not erase original decision. | Product Owner / scoped delegate with revoke authority | Acceptance ID + revoke operation |
 | `acceptance.superseded` | Exactly one successor decision supersedes predecessor; branching successor chains are rejected. | Product Owner / scoped delegate | predecessor Acceptance ID + successor Acceptance ID |
-| `ingestion.cursor_advanced` | Advance only after every discovered object in the interval is validated and durably recorded. | Sole Ledger writer | source repository + stream + new cursor |
-| `ingestion.gap_detected` | Missing/unreconstructable source range → explicit unresolved Gap; affected acceptance is blocked. | Ledger collector | source repository + stream + gap range + source revision |
+| `ingestion.cursor_advanced` | Advance only after every discovered object in the interval is validated and durably recorded. | Sole Ledger writer | provider instance + immutable repository ID + stream + new cursor |
+| `ingestion.gap_detected` | Missing/unreconstructable source range → explicit unresolved Gap; affected acceptance is blocked. | Ledger collector | provider instance + immutable repository ID + stream + gap range + source revision |
 | `exception.recorded` | Record a policy exception with violation, risk, authority, expiry/follow-up; cannot waive non-waivable gates. | Authority explicitly named by the policy for that exception class | exception ID |
 | `dispute.opened` | Undisputed subject → disputed; evidence and claimant required. | Affected actor / Product Owner / authorized auditor | dispute ID |
 | `dispute.decided` | Open dispute → decided; decision and reviewer required. | Authorized independent reviewer / Product Owner | dispute ID + decision version |
