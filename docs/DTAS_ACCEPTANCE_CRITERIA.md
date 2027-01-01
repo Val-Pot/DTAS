@@ -59,6 +59,8 @@ Phase 0 is accepted only when all mandatory criteria below have durable evidence
 - [ ] Every phase has deliverables and testable exit criteria.
 - [ ] One paper scenario covers two prompts, failed execution, force push, CI rerun, finding, rejection and re-acceptance.
 - [ ] P0 and P1 findings are closed with evidence; P2 are assigned to their relevant phases.
+- [ ] The JSON Schema validation workflow runs on every PR and passes positive and negative event fixtures with date-time format assertion enabled.
+- [ ] The event catalogue count, schema variant count and event-contract table count match exactly.
 - [ ] Project delivery discipline is not misrepresented as a universal product rule.
 
 ## F. Approval record
