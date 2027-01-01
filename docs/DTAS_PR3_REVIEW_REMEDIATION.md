@@ -1,6 +1,6 @@
 # PR #3 Review Remediation
 
-**Status:** normative/schema remediation is being updated. This PR does not implement a runtime writer, collector, provider adapter or operational ACL enforcement. All writer-only invariants below remain unimplemented until a writer exists and receives runtime tests.
+**Status:** schema, contract and fixture remediation is present on branch HEAD `f94edf82ec41a2a4cddafc089a0fb696c4410814`. GitHub Actions run #63 passed: 49 positive event fixtures, 49 aggregate mappings, 7 negative counterexamples, `npm ci`, and `npm audit` with zero vulnerabilities. This PR does not implement a runtime writer, collector, provider adapter or operational ACL enforcement. All writer-only invariants below remain unimplemented until a writer exists and receives runtime tests.
 
 ## P0 closure requirements
 
@@ -23,7 +23,7 @@
 
 - Schema tests include a positive event for every one of the 49 variants.
 - Tests parse the exhaustive aggregate mapping table, require exact 49-event coverage, and verify every referenced payload field exists in the event schema.
-- GitHub Actions are pinned to full commit SHAs. A committed dependency lockfile is still required before merge.
+- GitHub Actions are pinned to full commit SHAs. Dependencies are locked in `package-lock.json`; CI uses `npm ci` and `npm audit`.
 - Remediation status and CI statements must reflect the latest tested commit, not an earlier run.
 
 ## Validation boundary
