@@ -2978,8 +2978,9 @@
               "provider_id",
               "provider_instance_id",
               "repository_id",
-              "check_name",
-              "workflow_identity"
+              "workflow_path",
+              "runner_or_app_identity",
+              "job_name"
             ],
             "properties": {
               "provider_id": {
