@@ -782,6 +782,114 @@
             "event_type",
             "payload"
           ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event_type": {
+              "const": "actor.registered"
+            },
+            "payload": {
+              "$ref": "#/$defs/actor_registered"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
+            }
+          },
+          "required": [
+            "event_type",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event_type": {
+              "const": "pull_request.observed"
+            },
+            "payload": {
+              "$ref": "#/$defs/pull_request_observed"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
+            }
+          },
+          "required": [
+            "event_type",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event_type": {
+              "const": "evidence_bundle.created"
+            },
+            "payload": {
+              "$ref": "#/$defs/evidence_bundle_created"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
+            }
+          },
+          "required": [
+            "event_type",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event_type": {
+              "const": "policy_version.created"
+            },
+            "payload": {
+              "$ref": "#/$defs/policy_version_created"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
+            }
+          },
+          "required": [
+            "event_type",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event_type": {
+              "const": "submission.review_started"
+            },
+            "payload": {
+              "$ref": "#/$defs/submission_review_started"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
+            }
+          },
+          "required": [
+            "event_type",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event_type": {
+              "const": "criterion.assessed"
+            },
+            "payload": {
+              "$ref": "#/$defs/criterion_assessed"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
+            }
+          },
+          "required": [
+            "event_type",
+            "payload"
+          ]
         }
       ]
     }
@@ -1216,7 +1324,8 @@
         "sender_actor_id",
         "materiality",
         "content_ref",
-        "salted_digest"
+        "salted_digest",
+        "work_block_id"
       ],
       "properties": {
         "prompt_id": {
@@ -1240,6 +1349,10 @@
         "salted_digest": {
           "type": "string",
           "pattern": "^[a-f0-9]{64}$"
+        },
+        "work_block_id": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: prompt.created."
@@ -1374,7 +1487,8 @@
         "measure",
         "basis",
         "duration_seconds",
-        "recorded_at"
+        "recorded_at",
+        "evidence_refs"
       ],
       "properties": {
         "activity_id": {
@@ -1423,9 +1537,42 @@
         "recorded_at": {
           "type": "string",
           "format": "date-time"
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
         }
       },
-      "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: activity.recorded."
+      "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: activity.recorded.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "measure": {
+                "const": "human_effort"
+              }
+            },
+            "required": [
+              "measure"
+            ]
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "enum": [
+                  "self_reported",
+                  "measured"
+                ]
+              }
+            }
+          }
+        }
+      ]
     },
     "activity_approved": {
       "type": "object",
@@ -1569,7 +1716,8 @@
         "commit_sha",
         "work_block_id",
         "relation",
-        "asserted_by"
+        "asserted_by",
+        "execution_id"
       ],
       "properties": {
         "repository_id": {
@@ -1591,6 +1739,13 @@
         },
         "asserted_by": {
           "type": "string"
+        },
+        "execution_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
         }
       },
       "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: commit.linked."
@@ -1746,38 +1901,8 @@
         },
         "criterion_results": {
           "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "object",
-            "required": [
-              "criterion_id",
-              "result",
-              "evidence_refs",
-              "work_block_id"
-            ],
-            "properties": {
-              "criterion_id": {
-                "type": "string"
-              },
-              "result": {
-                "enum": [
-                  "pass",
-                  "fail"
-                ]
-              },
-              "evidence_refs": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "work_block_id": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
-            "additionalProperties": false
-          }
+          "maxItems": 0,
+          "description": "Criterion results are recorded only by independent criterion.assessed events after review begins."
         },
         "evidence_bundle_id": {
           "type": "string"
@@ -1785,7 +1910,7 @@
         "work_block_memberships": {
           "type": "array",
           "minItems": 1,
-          "uniqueItems": false,
+          "uniqueItems": true,
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -2114,7 +2239,8 @@
         "disposition",
         "reason",
         "approved_by",
-        "policy_version_id"
+        "policy_version_id",
+        "severity"
       ],
       "properties": {
         "finding_id": {
@@ -2143,9 +2269,42 @@
             "null"
           ],
           "format": "date-time"
+        },
+        "severity": {
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
         }
       },
-      "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: finding.dispositioned."
+      "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: finding.dispositioned.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "severity": {
+                "const": "critical"
+              }
+            },
+            "required": [
+              "severity"
+            ]
+          },
+          "then": {
+            "properties": {
+              "disposition": {
+                "enum": [
+                  "NOT_A_BUG",
+                  "DUPLICATE",
+                  "OBSOLETE"
+                ]
+              }
+            }
+          }
+        }
+      ]
     },
     "acceptance_decided": {
       "type": "object",
@@ -2480,6 +2639,292 @@
         }
       },
       "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: checkpoint.exported."
+    },
+    "actor_registered": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actor_id",
+        "actor_kind",
+        "provider_id",
+        "provider_instance_id",
+        "provider_subject_id",
+        "display_name"
+      ],
+      "properties": {
+        "actor_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actor_kind": {
+          "enum": [
+            "human",
+            "agent",
+            "service"
+          ]
+        },
+        "provider_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provider_instance_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provider_subject_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: actor.registered."
+    },
+    "pull_request_observed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider_id",
+        "provider_instance_id",
+        "repository_id",
+        "pull_request_id",
+        "number",
+        "head_sha",
+        "base_sha",
+        "work_block_id"
+      ],
+      "properties": {
+        "provider_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provider_instance_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "repository_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pull_request_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "number": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "head_sha": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40,64}$"
+        },
+        "base_sha": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40,64}$"
+        },
+        "work_block_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: pull_request.observed."
+    },
+    "evidence_bundle_created": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_bundle_id",
+        "submission_id",
+        "items",
+        "digest"
+      ],
+      "properties": {
+        "evidence_bundle_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "submission_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "evidence_id",
+              "digest",
+              "kind"
+            ],
+            "properties": {
+              "evidence_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "kind": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: evidence_bundle.created."
+    },
+    "policy_version_created": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy_version_id",
+        "version",
+        "content_digest",
+        "effective_at",
+        "required_checks"
+      ],
+      "properties": {
+        "policy_version_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "content_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "effective_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "required_checks": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "required": [
+              "provider_id",
+              "provider_instance_id",
+              "repository_id",
+              "check_name",
+              "workflow_identity"
+            ],
+            "properties": {
+              "provider_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "provider_instance_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "repository_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "check_name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "workflow_identity": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: policy_version.created."
+    },
+    "submission_review_started": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "submission_id",
+        "reviewer_actor_id",
+        "evidence_bundle_id"
+      ],
+      "properties": {
+        "submission_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewer_actor_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_bundle_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: submission.review_started."
+    },
+    "criterion_assessed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "submission_id",
+        "work_block_id",
+        "criterion_id",
+        "result",
+        "assessed_by",
+        "evidence_refs",
+        "rationale"
+      ],
+      "properties": {
+        "submission_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "work_block_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "criterion_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "result": {
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "assessed_by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: criterion.assessed."
     }
   }
 }
