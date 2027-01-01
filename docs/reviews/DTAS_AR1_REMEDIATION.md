@@ -8,6 +8,7 @@ Status key:
 - **IMPLEMENTATION** — requires implementation and tests; not claimed complete by documentation.
 - **POLICY** — requires a durable Product Owner/project policy decision.
 - **EDITORIAL** — corrected in this branch.
+- **SCHEMA-GAP** — the event envelope schema exists, but one or more event-type payload schemas or their normative transition/authority/idempotency contracts remain incomplete.
 
 ## Product Owner decisions
 
@@ -38,7 +39,7 @@ Decisions 1–6 below were explicitly approved by the Product Owner on 2027-01-0
 | AR1-02 | Collector and App credentials only in Ledger/control repository; source repos have no Ledger credentials | SPECIFIED; EXTERNAL + IMPLEMENTATION |
 | AR1-03 | No contributor/agent Ledger access; intake and projections; separate financial Ledger; ACL enforcement layers separated | SPECIFIED; EXTERNAL + IMPLEMENTATION |
 | AR1-04 | Sole writer, immutable event files, branch rules, manual external checkpoint | SPECIFIED; EXTERNAL + IMPLEMENTATION |
-| AR1-05 | Immutable events as sole source; canonical envelope, event catalogue, schemas, JCS/SHA-256, projection versions | SPECIFIED; IMPLEMENTATION |
+| AR1-05 | Immutable events as sole source; canonical envelope, event catalogue, schemas, JCS/SHA-256, projection versions | SPECIFIED (envelope); SCHEMA-GAP (event payload schemas); IMPLEMENTATION |
 | AR1-06 | Frozen Submission, repository/base/head/tree SHAs, Integration and tree-match rule | SPECIFIED; IMPLEMENTATION |
 | AR1-07 | Explicit mandatory Acceptance gates, Exception structure and non-waivable failed required check/open critical finding | SPECIFIED; IMPLEMENTATION |
 | AR1-08 | Required check tuple, App/workflow identity, head/tested/base SHA and workflow-definition SHA | SPECIFIED; IMPLEMENTATION |
