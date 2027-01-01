@@ -23,7 +23,7 @@ Alternative states: `BLOCKED`, `CHANGES_REQUESTED`, `REJECTED`, `CANCELLED`, `CL
 - READY/ASSIGNED/IN_PROGRESS/SUBMITTED/UNDER_REVIEW → REBASELINING: requirement baseline changed; new consent and criteria snapshot required.
 - REJECTED/CANCELLED/CLOSED are terminal for that attempt. A new attempt uses a new Submission or Work Block version; historical state is preserved.
 
-A Work Block may have multiple Submissions. Its current state is a projection from events and the latest valid decision, never a manually edited status.
+A Work Block may participate in multiple Submissions over time. A single Submission may contain multiple Work Blocks only as a frozen, indivisible group with one all-or-nothing decision; membership cannot be changed after freeze. Its current state is a projection from events and the latest valid decision, never a manually edited status.
 
 ## 2. Prompt and PromptExecution
 
@@ -60,7 +60,7 @@ GitHub conversation resolution alone never changes DTAS finding state.
 
 Acceptance is an immutable one-time decision, not a mutable workflow entity:
 `ACCEPT`, `REJECT`, `CHANGES_REQUESTED`, `REVOKE`.
-A decision records exact Submission, actor, authority grant, policy version, rationale, exceptions and timestamp. No DRAFT/SUBMITTED state exists on the immutable decision record; review workflow belongs to Submission.
+A decision records exact Submission, the complete frozen Work Block membership set, actor, authority grant, policy version, rationale, exceptions and timestamp. For a multi-Work-Block Submission, the decision applies to all members as one indivisible unit. No DRAFT/SUBMITTED state exists on the immutable decision record; review workflow belongs to Submission.
 
 A decision may be superseded only by one successor. Two successor decisions from one predecessor are rejected. Revocation requires reason and authority. A later code change creates a new Submission; it does not inherit acceptance. Integration is separately recorded and must match the accepted tree.
 
