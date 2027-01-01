@@ -48,7 +48,7 @@ A project may map to multiple source repositories. Every repository is identifie
 
 The project registry and actor roster live inside the relevant private Project Ledger. Core contains schemas only. No shared registry may disclose unrelated projects or actors to project contributors.
 
-The target operating model is a GitHub Organization with a plan supporting private-repository rulesets. Moving this public Core repository, creating the Organization, selecting a paid plan, and configuring billing are external Product Owner/admin actions and are not performed by this change.
+The deployment model is GitHub-plan-neutral. GitHub Free is an allowed starting profile; GitHub Team or another plan with private-repository rulesets is an optional stronger enforcement profile, not an architectural dependency. Creating/designating an Organization and configuring billing are external Product Owner/admin actions and are not performed by this change.
 
 ## 4. GitHub mapping
 
@@ -90,7 +90,7 @@ The event log is authoritative and append-only. One event is stored in one immut
 
 A single writer serializes all writes. IDs are UUIDv7; short human-readable numbers are display labels only. Event order is the committed Ledger sequence and aggregate_version, not occurred_at. A non-fast-forward write is retried only after fetching and validating the new head; conflicting lifecycle transitions are rejected rather than silently rebased.
 
-Branch rules MUST prohibit force-push and deletion, require the designated writer for event paths, and reject modifications/deletions of existing event files. If the current GitHub plan cannot enforce required private-repository rulesets, the project must not claim append-only protection; v1.0 deployment is blocked until the required control is available.
+Where the selected GitHub plan supports private-repository rulesets, configure rules to prohibit force-push and deletion, constrain writes to the designated writer, and reject modifications/deletions of existing event files. On a plan without private-repository rulesets, the same invariants MUST be enforced by the writer and validator, while acknowledging that GitHub does not prevent an administrator from rewriting repository history. In that profile, describe the Ledger as logically append-only and externally tamper-evident, not platform-enforced immutable. Record the selected profile and residual risk before pilot use. A stronger plan may be adopted later without changing the event model.
 
 After each acceptance, the Ledger head commit SHA is manually exported to the PO, contributor and designated auditor through a channel outside the Ledger repository. The recipients retain the checkpoint. A checkpoint detects later rewrite only if at least one recipient retains an independent copy. This does not protect against collusion or simultaneous loss of all copies.
 
