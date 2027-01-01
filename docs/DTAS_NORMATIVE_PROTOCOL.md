@@ -9,7 +9,7 @@ This protocol defines the rules for authorizing, recording, tracing, reviewing a
 ## 2. Source of truth and event rules
 
 1. Immutable Ledger events are the only primary source of truth. Entity files and dashboards are projections.
-2. Every event MUST use the canonical envelope, event catalogue, JSON Schema and JCS/SHA-256 rules in the Data Model.
+2. Every event MUST validate against `schemas/event.schema.json`, the event-specific authority/transition/idempotency contracts in `docs/DTAS_EVENT_CONTRACTS.md`, and the JCS/SHA-256 rules in the Data Model. `protocol_version` and `event_schema_version` are distinct.
 3. Every event MUST identify claimed actor, authenticated principal, submitter, provenance and assurance level. Provider-specific identities MUST be qualified by provider and provider-instance ID; a username alone is not a globally stable identity.
 4. Every aggregate transition MUST increment aggregate_version. Stale or unauthorized transitions MUST be rejected and logged.
 5. Corrections MUST append a new event referencing the original through corrects_event_id or supersedes_event_id.
