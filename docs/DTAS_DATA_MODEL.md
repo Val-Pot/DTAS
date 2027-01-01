@@ -121,7 +121,7 @@ Required-check policy key is (provider_id, provider_instance_id, repository_id, 
 ### Review Finding and Acceptance
 `ReviewFinding(finding_id, work_block_id, submission_id?, pr_ref, review_ref, author_actor_id, assignee_actor_id?, severity, blocking, status, disposition?, opened_at)`.
 Disposition includes reason, approver, expiry and policy version. Verifier must differ from fixer, except the explicit solo-project policy. Provider review-thread resolution alone does not change finding status.
-`Acceptance(acceptance_id, submission_id, decision, decision_maker_id, authority_grant_id?, policy_version_id, decided_at, rationale, exception_ids[], supersedes_acceptance_id?)`. Decision is `ACCEPT`, `REJECT` or `CHANGES_REQUESTED`; revocation and supersession are separate events and never rewrite the original decision.
+`Acceptance(acceptance_id, submission_id, decision, decision_maker_id, authority_grant_id, policy_version_id, decided_at, rationale, exception_ids[], supersedes_acceptance_id?)`. Decision is `ACCEPT`, `REJECT` or `CHANGES_REQUESTED`; revocation and supersession are separate events and never rewrite the original decision.
 Acceptance is an immutable one-time decision. Revocation and supersession are separate events.
 
 ### Exceptions, disputes and ingestion
