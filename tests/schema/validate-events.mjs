@@ -79,7 +79,7 @@ expectInvalid("malformed commit SHA", malformedSha);
 const duplicateMembership = structuredClone(base);
 duplicateMembership.event_type = "submission.frozen";
 const membership = { work_block_id: "WB-1", work_block_aggregate_version: 1, requirement_baseline_id: "RB-1", criterion_ids: ["C1"], membership_digest: "b".repeat(64) };
-duplicateMembership.payload = { submission_id: "S1", indivisible: false, policy_version_id: "POLICY-1", ai_usage: "none", repository_snapshots: [{ repository_id: "repo-1", base_sha: "a".repeat(40), head_sha: "b".repeat(40), tree_sha: "c".repeat(40), commit_shas: ["b".repeat(40)], work_block_ids: ["WB-1"] }], criterion_results: [], evidence_bundle_id: "EB-1", work_block_memberships: [membership, structuredClone(membership)] };
+duplicateMembership.payload = { submission_id: "S1", indivisible: false, policy_version_id: "POLICY-1", ai_usage: "none", repository_snapshots: [{ repository_id: "repo-1", base_sha: "a".repeat(40), head_sha: "b".repeat(40), tree_sha: "c".repeat(40), commit_shas: ["b".repeat(40)], work_block_ids: ["WB-1"] }], evidence_bundle_id: "EB-1", work_block_memberships: [membership, structuredClone(membership)] };
 expectInvalid("duplicate membership object", duplicateMembership);
 
 const manualCommit = structuredClone(base);
