@@ -42,20 +42,20 @@ Required provenance values: `observed`, `self_reported`, `approved`, `inferred`,
 ## 3. Event catalogue
 
 Event types are stable versioned identifiers; domain prefixes are used where applicable. The initial catalogue includes:
-- project: `project.registered`, `project.repository_linked`, `project.policy_changed`;
+- project/bootstrap: `project.registered`, `project.repository_linked`, `project.policy_changed`, `actor.registered`, `role_granted`, `role_revoked`;
 - access: `role_granted`, `role_revoked`, `assignment.created`, `assignment.changed`;
 - requirements: `requirement.baseline_approved`, `requirement.changed`;
 - work: `work_block.created`, `work_block.transitioned`, `work_block.cancelled`;
 - prompt: `prompt.created`, `prompt.execution_started`, `prompt.execution_finished`, `prompt.content_redacted`;
 - activity: `activity.recorded`, `activity.approved`, `activity.rejected`, `activity.disputed`, `activity.adjusted`;
 - traceability: `commit.observed`, `commit.linked`, `commit.relation_recorded`, `traceability.exception_recorded`;
-- submission: `submission.frozen`, `submission.integrated`, `submission.withdrawn`;
+- submission/PR/evidence/policy: `pull_request.observed`, `submission.frozen`, `submission.review_started`, `submission.integrated`, `submission.withdrawn`, `evidence_bundle.created`, `policy_version.created`;
 - CI: `ci.attempt_observed`, `ci.evidence_captured`;
-- review: `finding.opened`, `finding.assigned`, `finding.transitioned`, `finding.dispositioned`;
+- review: `finding.opened`, `finding.assigned`, `finding.transitioned`, `finding.dispositioned`, `submission.review_started`, `criterion.assessed`;
 - acceptance: `acceptance.decided`, `acceptance.revoked`, `acceptance.superseded`;
 - controls: `ingestion.cursor_advanced`, `ingestion.gap_detected`, `exception.recorded`, `dispute.opened`, `dispute.decided`, `checkpoint.exported`.
 
-The canonical envelope structure is defined in `schemas/event-envelope.schema.json`; the combined `schemas/event.schema.json` validates the envelope plus a strict payload schema for each of the 43 initial event types. `docs/DTAS_EVENT_CONTRACTS.md` defines each event's allowed transition/precondition, authorized actor, deterministic idempotency key and the cursor protocol. The JSON Schema alone does not establish actor authority or lifecycle validity; the writer MUST enforce both contracts. Unknown event types are rejected, not ignored. Schema and projection rules are versioned.
+The canonical catalogue contains 49 event types. The canonical envelope structure is defined in `schemas/event-envelope.schema.json`; the combined `schemas/event.schema.json` validates the envelope plus a strict payload schema for each of the 43 initial event types. `docs/DTAS_EVENT_CONTRACTS.md` defines each event's allowed transition/precondition, authorized actor, deterministic idempotency key and the cursor protocol. The JSON Schema alone does not establish actor authority or lifecycle validity; the writer MUST enforce both contracts. Unknown event types are rejected, not ignored. Schema and projection rules are versioned.
 
 ## 4. Entities
 
@@ -82,7 +82,7 @@ A baseline is immutable. WorkBlock references baseline ID and stable criterion I
 Status is computed from events and Submission/Acceptance history; it is not edited directly.
 
 ### Prompt and PromptExecution
-`Prompt(prompt_id, author_actor_id, sender_actor_id, work_block_id, content_ref?, salted_digest?, content_status, created_event_id)`. Prompt author and intake sender are distinct identities; PromptExecution separately records the sender and executor for each run.
+`Prompt(prompt_id, author_actor_id, sender_actor_id, work_block_id, content_ref?, salted_digest?, content_status, created_event_id)`. Every Prompt is bound to exactly one Work Block at creation. `commit.linked.execution_id` links a commit to its PromptExecution; it is null only for explicitly manual work. Prompt author and intake sender are distinct identities; PromptExecution separately records the sender and executor for each run.
 `PromptExecution(execution_id, prompt_id, sender_actor_id, executor_actor_id, model_id_as_reported?, tool_id?, started_at, finished_at?, outcome, retry_of_execution_id?, output_refs[], usage?, provenance)`.
 Outcomes: `success`, `partial`, `failed`, `refused`, `timed_out`, `unknown`. Failed and retried executions are first-class records. Prompt author, sender and executor are distinct roles.
 
@@ -108,7 +108,7 @@ A PR belongs to one Work Block in v1.0. Several Work Blocks may share a frozen S
 `Submission(submission_id, indivisible, created_by, created_at, policy_version_id, ai_usage, status_projection)`. The included Work Block IDs are derived from immutable SubmissionWorkBlock membership records, not maintained as a second authoritative list. Submission status is derived from immutable freeze/review/withdrawal/decision events; it is not directly mutable.
 `SubmissionWorkBlock(submission_id, work_block_id, work_block_aggregate_version, requirement_baseline_id, criterion_ids[], membership_digest)`. This immutable membership record pins the complete member set and each Work Block's authorization baseline at freeze time. The `indivisible` flag MUST be true whenever the membership set contains more than one Work Block; it MUST be false for a single-Work-Block Submission unless a project policy explicitly chooses to mark it indivisible.
 A Submission contains one or more Work Blocks. For each included Work Block, an immutable SubmissionWorkBlock membership record pins its Work Block aggregate version, RequirementBaseline ID and stable criterion IDs; the Submission freezes the complete membership set and criterion results. A Submission with one Work Block is the default. Multiple Work Blocks are permitted only when the Submission is explicitly marked indivisible and has one all-or-nothing Acceptance decision; partial acceptance is prohibited.
-Per repository snapshot: `repository_id, base_sha, head_sha, tree_sha, commit_shas[]`. Each repository snapshot is associated with the included Work Block(s) whose changes it contains. Every PR/MR remains scoped to exactly one Work Block. Submission also references evidence bundle, CI evidence, findings and traceability exceptions.
+Per repository snapshot: `repository_id, base_sha, head_sha, tree_sha, commit_shas[]`. Each repository snapshot is associated with the included Work Block(s) whose changes it contains. Every PR/MR remains scoped to exactly one Work Block. Submission also references evidence bundle, CI evidence, findings and traceability exceptions. Criterion outcomes are not supplied in `submission.frozen`; they are appended later as independent `criterion.assessed` events after review begins.
 AI usage declaration: `none`, `recorded`, `partial`, `unrecorded`. Coverage is explicit; DTAS does not claim completeness that it cannot verify.
 `Integration(integration_id, submission_id, repository_id, integrated_sha, integrated_tree_sha, integrated_at, verified_by, tree_match)`.
 Acceptance applies to a frozen Submission, not an arbitrary list of commit SHAs. If integrated tree differs from the accepted tree, new verification and a new decision are required.
@@ -171,3 +171,16 @@ All metrics are deterministic projections with a versioned formula, numerator, d
 
 ### Exported source refs
 A Submission retains a durable reference bundle for all source SHAs in its base..head range, including commit objects and required relation metadata. If source refs may become unreachable after force-push, the bundle is exported as a Git bundle or equivalent immutable archive, with SHA-256 manifest stored in the EvidenceBundle. The bundle preserves bytes/identity, not an assertion that the original source repository remains trustworthy.
+
+
+### Bootstrap and review entities
+
+`Actor(actor_id, actor_kind, provider_id, provider_instance_id, provider_subject_id, display_name)` is registered by immutable `actor.registered`. The only event allowed before Actor/RoleGrant resolution is the one-time `project.registered` bootstrap event, authorized by a scoped control-plane bootstrap grant. It is followed by owner Actor registration and the initial owner RoleGrant; ordinary writes are forbidden until the grant is durable.
+
+`PullRequest(provider_id, provider_instance_id, repository_id, pull_request_id, work_block_id, head_sha, base_sha)` is observed by `pull_request.observed`. Every PR/MR maps to exactly one Work Block; duplicate or multi-Work-Block mappings are rejected.
+
+`PolicyVersion(policy_version_id, version, content_digest, effective_at, required_checks[])` is immutable. `required_checks` is a non-empty set of exact provider/repository/check/workflow tuples.
+
+`EvidenceBundle(evidence_bundle_id, submission_id, items[], digest)` is immutable and non-empty. `submission.review_started` binds the Submission to its frozen EvidenceBundle.
+
+`CriterionAssessment(submission_id, work_block_id, criterion_id, result, assessed_by, evidence_refs[], rationale)` is appended only after review starts by an independent reviewer. Submitters cannot pre-fill assessment results in `submission.frozen`.
