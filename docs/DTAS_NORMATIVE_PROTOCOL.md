@@ -103,7 +103,7 @@ This protocol defines the rules for authorizing, recording, tracing, reviewing a
 1. Contributors and AI agents MUST NOT have direct read or write access to the Project Ledger. They submit through intake and receive authorized projections only.
 2. The only writer is the protected Ledger-side automation identity. It has read-only access to configured source repositories and write access to one Ledger repository.
 3. No Ledger credentials may exist in source repositories or source-side Actions.
-4. Branch rules MUST prohibit force-push and deletion and reject edits/deletions of existing event files. Required private-repository rulesets must be available on the selected GitHub plan; otherwise deployment is blocked.
+4. Where supported, private-repository branch rules/rulesets MUST prohibit force-push and deletion and reject edits/deletions of existing event files. On plans without private-repository rulesets, the sole writer and validator MUST reject mutation/deletion attempts and external checkpoints MUST be retained after every Acceptance. The deployment record MUST disclose that administrators may still rewrite repository history; this profile provides logical append-only behavior and tamper evidence, not platform-enforced immutability. A plan upgrade is optional and does not alter the protocol.
 5. A manual external Ledger-head checkpoint MUST be issued after each Acceptance and retained by PO, contributor and auditor.
 6. Append-only is a technical control plus external tamper-evidence, not an absolute guarantee against administrator collusion.
 7. RoleGrant and Assignment are time-bounded and checked at event time. AI authority never exceeds the scoped human/project grant and does not replace accountable human attribution.
