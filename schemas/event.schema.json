@@ -2106,10 +2106,8 @@
           "type": "string"
         },
         "authority_grant_id": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string",
+          "minLength": 1
         },
         "policy_version_id": {
           "type": "string"
