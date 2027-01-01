@@ -1,44 +1,72 @@
 # DTAS Phase 0 Acceptance Criteria
 
-Phase 0 is accepted only when all mandatory criteria are satisfied.
+Phase 0 is accepted only when all mandatory criteria below have durable evidence. A checked box alone is not evidence.
 
-## A. Architecture
-- [ ] DTAS is independent of CLM and other individual projects.
-- [ ] GitHub-native architecture and repository boundaries are documented.
-- [ ] Storage, automation, integration and retention limitations are documented.
-- [ ] No VPS or external database is required for the initial stage.
+## A. Architecture and platform
 
-## B. Data model
-- [ ] Project, Actor, Work Block, Prompt, Activity, Commit, PR, CI Evidence, Review Finding and Acceptance entities are defined.
-- [ ] Stable identifiers and cross-entity relationships are defined.
-- [ ] Event envelope and schema versioning are specified.
-- [ ] Human, AI, automation and machine runtime attribution are distinct.
+- [ ] Core contains schemas and code, not project registry, actor roster, prompt payloads or financial data.
+- [ ] One private Ledger per project; financial records are separate.
+- [ ] Contributor/agent intake and authorized projections are documented.
+- [ ] Ledger-side pull collector, schedule/manual dispatch, cursor and reconciliation are specified.
+- [ ] No source-side workflow has Ledger credentials or write permission.
+- [ ] Deployment profile is recorded and its GitHub capabilities/limits are verified by an administrator.
+- [ ] Sole-writer permissions and application-level mutation/deletion rejection are evidenced.
+- [ ] If private-repository rulesets are unavailable, compensating controls and administrator-rewrite residual risk are explicitly documented; if available, configured rulesets are evidenced.
+- [ ] External Ledger-head checkpoint and export/restore procedure are defined.
+
+## B. Event and data model
+
+- [ ] Immutable events are the only source of truth; projections are reproducible.
+- [ ] Canonical envelope, UUIDv7 ID, aggregate_version, event catalogue and JSON Schemas are defined.
+- [ ] JCS canonicalization and SHA-256 digest are specified.
+- [ ] Provenance, authenticated principal and assurance level are separate.
+- [ ] Requirement, RequirementBaseline and stable criterion IDs are defined.
+- [ ] RoleGrant and Assignment are scoped, time-bounded and checked at event time.
+- [ ] PromptExecution, CommitRelation, Submission, Integration, EvidenceBundle, Exception, TraceabilityException, Dispute, RateCard, CostRecord, IngestionCursor and Gap are defined.
+- [ ] Activity-to-Submission/Finding and CI-to-Submission relations are defined.
+- [ ] PolicyVersion and projection/upcaster versioning are defined.
 
 ## C. Accounting protocol
-- [ ] Authorization and requirement baselines are defined.
-- [ ] Prompt and output recording rules are defined.
-- [ ] Commit/PR traceability rules are defined.
-- [ ] Time basis, approval, correction and dispute rules are defined.
-- [ ] CI evidence is tied to exact commit SHA and attempt.
-- [ ] Review finding resolution and verification are distinct.
-- [ ] Acceptance is an explicit decision and records exact accepted version/SHA.
 
-## D. Security
-- [ ] Roles and capabilities are documented.
-- [ ] Project isolation and data classification are documented.
-- [ ] Automation follows least privilege.
-- [ ] Threats, administrative residual risks and evidence integrity limits are documented.
+- [ ] Material prompt criteria and AI usage coverage declaration are defined.
+- [ ] Failed, refused, timed-out and retried executions are recorded.
+- [ ] Complete base..head commit range and direct pushes are checked.
+- [ ] PR-to-WB and multi-WB all-or-nothing Submission rules are explicit.
+- [ ] Time measure, basis, approval, overlap, correction and dispute rules are explicit.
+- [ ] RateCard/CostRecord and billability policy are explicit.
+- [ ] Finding statuses, dispositions, assignment and independent verification are explicit.
+- [ ] Submission is frozen and Acceptance refers to exact requirement, repository, base/head/tree SHA and evidence.
+- [ ] Required checks, blocking findings, criteria and traceability are mandatory gates.
+- [ ] Failed required check and open critical finding are non-waivable.
+- [ ] Silence, merge and deployment are not acceptance.
+- [ ] Revocation and linear supersession rules are explicit.
+
+## D. Security and integrity
+
+- [ ] Contributors and AI agents have no direct Ledger access.
+- [ ] Sole writer and App permission boundary are defined.
+- [ ] Source repositories contain no Ledger credentials.
+- [ ] Privileged workflows are SHA-pinned and do not execute untrusted PR code with secrets.
+- [ ] Prompt payload secret scan, separate storage, retention and redaction are defined.
+- [ ] Writer/validator reject event-file mutation/deletion. Where private-repository rulesets are available, branch rules enforce this too; otherwise the administrator-rewrite limitation is disclosed and independently checkpointed.
+- [ ] Manual external checkpoint after every acceptance is defined.
+- [ ] Residual administrator/collusion risk is disclosed.
 
 ## E. Delivery plan
-- [ ] Implementation phases are ordered and independently acceptable.
-- [ ] Every phase has deliverables and exit criteria.
-- [ ] End-to-end pilot is defined.
-- [ ] No implementation begins before protocol approval.
+
+- [ ] Phase 1 includes event core, writer, pull collector, cursor, gap detection, RoleGrant and validator.
+- [ ] Thin end-to-end WorkBlock → Submission → CI → Review → Acceptance slice precedes ledger expansion.
+- [ ] Every phase has deliverables and testable exit criteria.
+- [ ] One paper scenario covers two prompts, failed execution, force push, CI rerun, finding, rejection and re-acceptance.
+- [ ] P0 and P1 findings are closed with evidence; P2 are assigned to their relevant phases.
+- [ ] Project delivery discipline is not misrepresented as a universal product rule.
 
 ## F. Approval record
-- [ ] Product Owner has reviewed the documents.
-- [ ] Open policy decisions are resolved or explicitly deferred.
-- [ ] Normative protocol version is approved.
-- [ ] Approval event is recorded.
 
-A checked box is not evidence by itself. Each criterion must be supported by a document section, test, configuration or explicit approval record as appropriate.
+- [ ] Product Owner decisions 1–12 are recorded.
+- [ ] Organization/repository configuration and the selected deployment profile are verified by an authorized administrator; a paid plan is not required.
+- [ ] All P0/P1 remediation has been independently reviewed.
+- [ ] Product Owner approves exact protocol digest as v1.0.
+- [ ] Approval event is recorded in the Project Ledger and externally checkpointed.
+
+Phase 1 implementation is prohibited until all sections A–F are evidenced and approval is recorded.

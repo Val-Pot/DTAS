@@ -2,96 +2,114 @@
 
 ## 1. Goals and constraints
 
-DTAS is an independent governance and traceability system for development involving freelancers and AI agents. It must work across unrelated projects and must not depend on CLM.
+DTAS is an independent, GitHub-native governance and traceability system for software development performed by humans and AI agents. It is not coupled to CLM or any individual project.
 
 Initial constraints:
-- GitHub is the primary infrastructure.
-- Git is the durable source for normative documents and ledger records.
-- GitHub Issues and Projects V2 manage work.
-- GitHub Actions automates collection and validation.
-- No dedicated VPS or external database in the first stage.
-- No implementation before approval of the model and accounting protocol.
+- GitHub is the control plane and durable storage.
+- Git is the source of truth for normative documents and ledger events.
+- GitHub Actions provides scheduled and manually requested automation.
+- No VPS, webhook receiver, or external database is required.
+- No implementation or protocol-v1.0 approval is implied by this document.
+- Project confidentiality boundaries must be enforced by repository permissions, not by UI conventions.
 
 ## 2. Logical architecture
 
-### 2.1 Governance layer
-Contains project registry, Work Block definitions, requirement baselines, assignments, lifecycle state and acceptance decisions. GitHub Issues/Projects may provide operational views, but normative state transitions are governed by DTAS protocol.
+### 2.1 Core repository
+The Core repository contains protocol documents, JSON Schemas, reference validators, reusable workflows, migration/upcaster specifications, and operator documentation. It contains no client/project registry, actor roster, prompt content, rates, cost records, or project activity.
 
-### 2.2 Ledger layer
-Contains append-only structured records:
-- Prompt Ledger
-- Activity Ledger
-- Commit Traceability
-- CI Evidence
-- Review Ledger
-- Acceptance events
+### 2.2 Project control and Ledger
+Each project has a private Ledger repository. It contains that project's registry, actors, assignments, requirement baselines, append-only events, projections, evidence bundles, and acceptance records. One Ledger is used per project for v1.0. Financial records are held in a separate private financial Ledger/repository with access limited to PO and finance-authorized roles.
 
-Each record has a stable DTAS ID, schema version, timestamp, actor, source and links to related records.
+Freelancers and AI agents do not receive direct Ledger access. They submit structured intake records through an intake repository or controlled submission mechanism. Intake is untrusted input and is validated by the Ledger collector. Only authorized projections are returned to contributors.
 
-### 2.3 Execution/evidence layer
-GitHub repositories, commits, PRs, reviews, Actions workflow runs, check suites, check runs and artifacts provide source events and evidence. Evidence is always bound to repository identity and commit SHA where applicable.
+### 2.3 Source repositories
+Source repositories contain product code and ordinary GitHub work. They never contain Ledger credentials or secrets that can write to a Ledger. Source-side workflows cannot write to a Project Ledger. Collector credentials exist only in the Ledger repository's protected Actions environment or a separate control repository.
 
-## 3. Repository topology
+### 2.4 Collector and writer
+The collector runs in the Ledger repository:
+- scheduled polling and manual dispatch are the normative v1.0 ingestion mechanisms;
+- it reads allowlisted source repositories using a dedicated GitHub App with read-only permissions;
+- it validates source identities and event data;
+- it writes through the sole Ledger writer workflow/App identity;
+- it stores cursors and performs periodic reconciliation;
+- it never executes source code, prompt text, issue text, or PR text.
 
-Recommended topology:
-- DTAS Core repository: normative protocol, schemas, reference automation and documentation.
-- One private Project Ledger repository per managed project: project-specific prompts, activity records, evidence indexes and acceptance records.
-- Project source repository: source code, commits, PRs and CI execution.
+GitHub webhooks are not required in v1.0. If introduced later, they are only wake-up hints; polling remains the completeness mechanism. Projects V2 events are also hints, not authoritative state.
 
-The separation prevents one project's freelancers from receiving access to another project's confidential records. The current DTAS repository is the Core repository. Project Ledger repositories are created only when a pilot project is selected.
+## 3. Repository topology and identity
+
+Canonical topology for v1.0:
+1. one Core repository;
+2. one private Ledger repository per project;
+3. one or more source repositories per project;
+4. a separate private financial repository for rates and costs where financial confidentiality differs.
+
+A project may map to multiple source repositories. Every repository is identified by immutable numeric GitHub repository ID and node ID; owner/name and URL are mutable display/routing attributes. Repository mapping changes are versioned events. A rename or transfer does not change repository identity.
+
+The project registry and actor roster live inside the relevant private Project Ledger. Core contains schemas only. No shared registry may disclose unrelated projects or actors to project contributors.
+
+The deployment model is GitHub-plan-neutral. GitHub Free is an allowed starting profile; GitHub Team or another plan with private-repository rulesets is an optional stronger enforcement profile, not an architectural dependency. Creating/designating an Organization and configuring billing are external Product Owner/admin actions and are not performed by this change.
 
 ## 4. GitHub mapping
 
 | DTAS concept | GitHub primitive |
 |---|---|
-| Project | Repository plus Project V2 configuration |
-| Work Block | Issue, optionally grouped in Project V2 |
-| Assignment | Issue assignees and DTAS assignment record |
-| Prompt | Structured ledger record, not an Issue comment by default |
-| Commit | Git commit SHA |
-| PR | Pull request |
-| CI Evidence | Workflow run, check run, artifact and DTAS evidence record |
-| Review finding | Review thread/comment plus DTAS finding record |
-| Acceptance | Explicit DTAS acceptance event |
-| Automation | GitHub Actions and least-privilege GitHub App/token |
+| Requirement baseline | immutable source repository commit + DTAS baseline event |
+| Work Block | Issue projection; Ledger event is authoritative |
+| Assignment | DTAS Assignment and RoleGrant; Issue assignee is a projection |
+| Prompt and execution | intake + private Ledger records |
+| Commit | repository ID + commit SHA |
+| Submission | immutable DTAS snapshot across repositories |
+| PR | GitHub PR reference, constrained by WB policy |
+| CI evidence | exact workflow/run/attempt and SHA metadata |
+| Finding | DTAS finding; GitHub thread is a source reference |
+| Acceptance | immutable DTAS decision event |
+| Automation | Ledger-side GitHub App and Actions |
 
-GitHub objects are references and operational surfaces; DTAS identifiers and rules remain portable.
+GitHub Issues and Projects are operational projections only. Manual status changes do not alter normative state.
 
-## 5. Event ingestion
+## 5. Pull ingestion and reconciliation
 
-Preferred future flow:
-1. GitHub webhook or scheduled Action observes an event.
-2. Collector validates repository allowlist and event identity.
-3. Collector maps the source event to a DTAS event.
-4. Event is appended to the relevant Project Ledger.
-5. Validator checks schema, references and lifecycle constraints.
-6. Derived views and metrics are rebuilt from ledger records.
+A Ledger-side workflow polls each configured source repository on schedule and on manual dispatch. It persists an IngestionCursor per source and event family. The cursor advances only after all discovered source objects have been validated and durably recorded.
 
-Webhook delivery is at-least-once in practice. Ingestion must be idempotent using provider + delivery/event identity and a deterministic deduplication key. Never assume exactly-once delivery.
+The collector:
+1. reads the current cursor and last observed source state;
+2. fetches commits, PRs, reviews, check suites/runs, workflow metadata and relevant issue metadata;
+3. normalizes objects using immutable provider IDs and repository IDs;
+4. computes deterministic deduplication keys from provider, repository ID, object ID, event/action, and immutable source revision;
+5. appends new events;
+6. performs periodic full reconciliation over configured ranges and current PR/check state;
+7. emits `ingestion.gap_detected` when an expected object cannot be reconstructed or a cursor gap is found;
+8. retains failed poll attempts and retry state.
 
-## 6. Storage and durability
+Scheduled Actions are not assumed to run at an exact time. Manual dispatch is available for recovery. The collector processes all outstanding source changes after the cursor, not only the event that woke it. Force-push is prohibited on pilot working branches; if a source history rewrite is observed, the collector records a gap/rewrite event and requires explicit reconciliation.
 
-Normative records use versioned JSON (or JSONL where append-oriented) and Markdown for human-readable policy. Git history provides reviewable change history. Large binary artifacts should not be copied into Git by default; store stable artifact metadata, digest, source URL and retention information. Because GitHub Actions artifacts and logs have retention limits, critical evidence must be summarized and checksummed into the Project Ledger before expiration.
+## 6. Ledger storage and integrity
 
-Git history is not immutable against repository administrators. Protect default branches with rulesets, restrict bypass, require review for normative changes, and optionally export signed periodic ledger snapshots in a later phase.
+The event log is authoritative and append-only. One event is stored in one immutable file, named by canonical event ID, under a date/partition directory. JSONL append files are not used as the authoritative event store because concurrent writes and conflict resolution are ambiguous.
+
+A single writer serializes all writes. IDs are UUIDv7; short human-readable numbers are display labels only. Event order is the committed Ledger sequence and aggregate_version, not occurred_at. A non-fast-forward write is retried only after fetching and validating the new head; conflicting lifecycle transitions are rejected rather than silently rebased.
+
+Where the selected GitHub plan supports private-repository rulesets, configure rules to prohibit force-push and deletion, constrain writes to the designated writer, and reject modifications/deletions of existing event files. On a plan without private-repository rulesets, the same invariants MUST be enforced by the writer and validator, while acknowledging that GitHub does not prevent an administrator from rewriting repository history. In that profile, describe the Ledger as logically append-only and externally tamper-evident, not platform-enforced immutable. Record the selected profile and residual risk before pilot use. A stronger plan may be adopted later without changing the event model.
+
+After each acceptance, the Ledger head commit SHA is manually exported to the PO, contributor and designated auditor through a channel outside the Ledger repository. The recipients retain the checkpoint. A checkpoint detects later rewrite only if at least one recipient retains an independent copy. This does not protect against collusion or simultaneous loss of all copies.
+
+Regular Ledger export and a tested restore procedure are required before pilot acceptance.
 
 ## 7. Security boundaries
 
-- Separate repositories by project confidentiality boundary.
-- Use least-privilege GitHub Apps or narrowly scoped tokens for automation.
-- Do not expose prompt content, personal data, cost data or private review records to source-repo contributors unless authorized.
-- Treat webhook payloads and issue/PR text as untrusted input.
-- Never execute prompt text or repository content as shell commands without explicit safe handling.
-- Secrets are stored in GitHub Actions secrets/environments, never in Git.
+- No Ledger write credential exists in a source repository.
+- Collector App has read-only access to allowlisted source repositories and write access to exactly one Ledger repository.
+- App private key is stored only in a protected Ledger-side environment; installation tokens are short-lived and narrowly scoped.
+- Only the collector/writer identity writes event files.
+- Contributors use intake; they do not clone the Ledger.
+- Prompt content and financial records are not included in contributor projections unless explicitly authorized.
+- All intake, PR, Issue, prompt, artifact and workflow data is untrusted data, never executable instructions.
+- Privileged workflows are pinned to full action commit SHAs. They do not execute code from fork/untrusted PRs in a secret-bearing context.
+- `pull_request_target` must not checkout or execute PR head code while privileged secrets or write tokens are available.
+- CI artifacts are data, not trusted code or attestations.
+- Credentials are scanned before prompt payload is accepted; secrets are never committed to Git.
 
-## 8. Design decisions deferred
+## 8. Deferred implementation choices
 
-The following require protocol approval before implementation:
-- canonical JSON schemas and versioning policy;
-- exact event envelope and hash-chain format;
-- whether Project Ledger is one repo per project or one repo per confidentiality group;
-- manual vs automated prompt capture integrations;
-- time-entry approval and dispute rules;
-- currency, rate and cost calculation rules;
-- acceptance authority delegation;
-- retention and export policy.
+The following are not prerequisites for the initial architecture: external database, VPS, webhook receiver, automatic IDE prompt capture, per-event cryptographic signatures, advanced dashboards, or patch-id based automatic commit matching. They may be introduced only through a versioned policy decision.

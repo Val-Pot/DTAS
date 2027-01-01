@@ -1,60 +1,87 @@
 # DTAS Implementation Plan
 
-**Status: proposed plan; implementation is gated on protocol approval.**
+**Status: remediation plan; no Phase 1 implementation authorization until Phase 0 exit is evidenced and Protocol v1.0 is approved.**
 
-## Phase 0 — Normative foundation
-Deliverables: approved architecture, data model, event envelope, lifecycle protocol, ACL, accounting/time policy, evidence policy, acceptance rules, pilot plan.
-Exit: Product Owner approves protocol version 1.0. No runtime code in this phase.
+## Phase 0 — Architecture and normative foundation
 
-## Phase 1 — Core and Project Registry
-Deliverables: project/actor registry schemas, repository mapping, policy configuration, validation tooling, project onboarding documentation, tests and end-to-end project registration scenario.
-Acceptance: projects can be registered and isolated without external DB/VPS.
+Deliverables:
+- approved repository topology and deployment-profile evidence (GitHub Free with compensating controls is permitted; a plan with private-repository rulesets is optional);
+- canonical event envelope, event catalogue, JSON Schemas, JCS/SHA-256 and projection versioning;
+- single Ledger writer, pull collector, cursor and reconciliation design;
+- RoleGrant, Assignment and enforceable ACL;
+- RequirementBaseline, Submission, Integration and EvidenceBundle;
+- complete lifecycle transition tables;
+- acceptance gates, exception/dispute, time, cost, prompt-retention and evidence-retention policies;
+- all P0/P1 review findings closed with evidence;
+- one paper end-to-end scenario;
+- recorded Product Owner approval of Protocol v1.0.
 
-## Phase 2 — Work Blocks
-Deliverables: Work Block schema, lifecycle commands, GitHub Issue/Projects mapping, authorization and transition checks, audit events, tests and docs.
-Acceptance: create, baseline, assign, block, submit, request changes, cancel and close a Work Block with full audit trail.
+Exit: all Phase 0 acceptance criteria pass and the Product Owner records approval against the protocol digest. No runtime implementation before this exit.
+
+## Phase 1 — Event Core and Ledger Controls
+
+Deliverables: schema validator, event catalogue, deterministic projection/upcaster framework, UUIDv7 event IDs, aggregate_version concurrency checks, sole writer, protected branch policy, pull collector, IngestionCursor, gap detection, RoleGrant/Assignment validation, external checkpoint procedure, tests, operator docs and end-to-end registration/ingestion scenario.
+
+Acceptance: concurrent/stale transitions are rejected; source repository cannot write Ledger; collector resumes from cursor and reconciles missed events; the writer rejects event-file mutation/deletion; where supported, repository rules enforce those restrictions; the documented deployment profile accurately states its administrator-rewrite risk; an independent checkpoint detects a rewritten head.
+
+## Phase 2 — Thin Work-to-Acceptance vertical slice
+
+Deliverables: RequirementBaseline, WorkBlock, CommitLink, Submission, CI Evidence, ReviewFinding and Acceptance commands; exact SHA/tree verification; required-check policy; no-blocking-finding gate; traceability exception handling; tests and operator documentation.
+
+Acceptance: a Work Block is baselined, assigned, implemented, submitted, checked, reviewed, changed/re-submitted and accepted/rejected against one frozen Submission. No partial acceptance.
 
 ## Phase 3 — Prompt Ledger
-Deliverables: prompt capture format, actor attribution, content/digest policy, retry/supersession, privacy controls, tests and docs.
-Acceptance: human and AI prompts/results are separately attributable and linked to Work Blocks.
 
-## Phase 4 — Commit Traceability
-Deliverables: commit/PR link records, commit association validation, unlinked-commit report, correction/rebase mapping, tests and docs.
-Acceptance: every in-scope commit and PR is traceable or explicitly excepted.
+Deliverables: Prompt and PromptExecution, intake validation, model/tool/usage capture, retries/failures, AI usage coverage declaration, secret scan, payload storage/redaction and retention controls.
 
-## Phase 5 — Activity Ledger
-Deliverables: time-entry commands, time basis taxonomy, approval/dispute/adjustment workflow, rate/currency configuration, tests and docs.
-Acceptance: reports distinguish human approved effort, self-reported effort, agent effort, machine runtime and elapsed time.
+Acceptance: prompt author/sender/executor are distinct; unsuccessful attempts are retained; sensitive payload is separated from event history.
 
-## Phase 6 — CI Evidence
-Deliverables: Actions collector, idempotent ingestion, SHA-bound evidence schema, retention handling, report/digest capture, tests and docs.
-Acceptance: reruns and failures remain distinct; evidence for another SHA cannot satisfy the current submission.
+## Phase 4 — Complete Commit Traceability
+
+Deliverables: full base..head range validation, direct-push reconciliation, CommitRelation, rebase/squash/cherry-pick mapping, commit trailer validation and traceability exceptions.
+
+Acceptance: every in-scope commit is linked or covered by a valid exception; rewritten SHAs require new evidence.
+
+## Phase 5 — Activity and Cost Ledger
+
+Deliverables: activity measures/bases, self-report and independent approval, overlap checks, disputes/adjustments, effective-dated RateCards, restricted CostRecords and cost reports.
+
+Acceptance: approved human effort, agent runtime, machine runtime, waiting and elapsed time remain separate; disputed entries are excluded from approved totals; historical rates do not recalculate.
+
+## Phase 6 — CI Evidence Hardening
+
+Deliverables: exact required-check tuple, workflow definition identity, tested/head/base SHA distinction, attempt history, evidence capture and EvidenceBundle retention.
+
+Acceptance: only the latest completed successful attempt for the exact required identity and SHA satisfies the gate; expired source is distinguishable from captured evidence.
 
 ## Phase 7 — Review Ledger
-Deliverables: finding registry, severity/status, correction links, verification flow, disposition rules, tests and docs.
-Acceptance: every actionable finding has a verified correction or explicit approved disposition.
 
-## Phase 8 — Acceptance
-Deliverables: acceptance command/process, authority checks, immutable decision records, exception handling, tests and docs.
-Acceptance: Product Owner can accept/reject a submission with exact requirement version, SHA and evidence references.
+Deliverables: Finding assignment, blocking severity, dispositions, correction relations, independent verification, reopen and imported GitHub review threads.
+
+Acceptance: no finding is closed solely by GitHub UI; every actionable finding has verified correction or authorized disposition.
+
+## Phase 8 — Acceptance and Integration
+
+Deliverables: immutable decisions, authority checks, non-waivable gates, exceptions, revocation/supersession chain, Integration tree verification and external checkpoints.
+
+Acceptance: exact Submission accepted or rejected with complete evidence; changed integrated tree requires a new decision.
 
 ## Phase 9 — Metrics
-Deliverables: deterministic projections, effort/cost/quality reports, missing-data handling, tests and documentation.
-Acceptance: metrics are reproducible from ledger records and disclose assumptions.
+
+Deliverables: versioned metric catalogue, formulas, allocation rules, coverage, unknown handling, rework and cost attribution.
+
+Acceptance: two projections over the same event set and policy version produce identical results and disclose incomplete coverage.
 
 ## Phase 10 — End-to-End Pilot
-Deliverables: one real Work Block completed through all stages, operator guide, audit report and lessons learned.
-Acceptance: a third party can reconstruct the chain from requirement to final acceptance using stored evidence.
+
+Deliverables: one real Work Block, operator guide, restore test, evidence bundle and independent reconstruction report.
+
+Acceptance: a third party can reconstruct requirement → prompt → execution → commit → CI → finding → correction → Submission → Acceptance, with all gaps visible.
 
 ## Delivery discipline
 
-Each phase is a complete functional block. Before implementation, reconcile scope against the approved protocol and existing contracts. Each block includes model, commands, ACL, tests, documentation and end-to-end scenarios. Do not open PRs for partial blocks.
+Each phase is one complete functional block including model, commands, ACL, tests, documentation and end-to-end scenarios. No PR for a partial block. This is a project delivery policy, not a universal DTAS product requirement.
 
-## Explicit non-goals for initial release
+## Explicit non-goals
 
-- Dedicated VPS or external database.
-- Replacing GitHub as code hosting.
-- Full time tracking surveillance or inferred keystroke/activity monitoring.
-- Treating commit count or AI token count as productivity.
-- Automatic acceptance based solely on CI or merge.
-- Mandatory integration with any specific project domain or product.
+No VPS, external database, mandatory external Core/Auth API, automatic IDE capture, surveillance-based time inference, or automatic acceptance based solely on CI/merge.

@@ -1,75 +1,78 @@
 # DTAS Lifecycle Definitions
 
-## 1. Work Block
+All lifecycle state is derived from immutable events. Direct edits to status fields are not authoritative.
 
-Proposed states:
-`DRAFT → READY → ASSIGNED → IN_PROGRESS → SUBMITTED → UNDER_REVIEW → ACCEPTED`
+## 1. Work Block and Submission
 
-Alternative transitions:
-- `CHANGES_REQUESTED → IN_PROGRESS`
-- `REJECTED` (terminal for that submission/version; a new attempt may be opened)
-- `CANCELLED` (with reason)
-- `BLOCKED` (may be entered from active states and exited to prior active state)
+Work Block projection states:
+`DRAFT → READY → ASSIGNED → IN_PROGRESS → SUBMITTED → UNDER_REVIEW → ACCEPTED`.
 
-Rules:
-- READY requires versioned scope and acceptance criteria.
-- IN_PROGRESS requires an assignment.
-- SUBMITTED requires implementation references and a self-check declaration.
-- ACCEPTED requires an AcceptanceRecord.
-- A Work Block may have multiple submissions; preserve each submission's evidence.
+Alternative states: `BLOCKED`, `CHANGES_REQUESTED`, `REJECTED`, `CANCELLED`, `CLOSED`, `REBASELINING`.
 
-## 2. Prompt
+- DRAFT → READY: PO/authorized lead; approved RequirementBaseline, scope, exclusions and stable criteria required.
+- READY → ASSIGNED: authorized lead; active Assignment and RoleGrant required.
+- ASSIGNED → IN_PROGRESS: assigned actor; assignment active.
+- IN_PROGRESS → SUBMITTED: assigned actor; frozen Submission, complete commit range, AI-usage declaration and self-check required.
+- SUBMITTED → UNDER_REVIEW: validator; required metadata and evidence bundle present.
+- UNDER_REVIEW → CHANGES_REQUESTED: PO/authorized reviewer; findings or failed criteria identified.
+- CHANGES_REQUESTED → IN_PROGRESS: assigned actor; new work attempt.
+- UNDER_REVIEW → REJECTED: PO/authorized reviewer; reason required.
+- UNDER_REVIEW → ACCEPTED: only derived when an ACCEPT Acceptance decision exists and all gates pass.
+- Active state → BLOCKED: authorized actor; blocker and reason required. BLOCKED → prior active state: authorized actor; blocker resolved.
+- Any non-terminal state → CANCELLED: PO/authorized delegate; reason required.
+- READY/ASSIGNED/IN_PROGRESS/SUBMITTED/UNDER_REVIEW → REBASELINING: requirement baseline changed; new consent and criteria snapshot required.
+- REJECTED/CANCELLED/CLOSED are terminal for that attempt. A new attempt uses a new Submission or Work Block version; historical state is preserved.
 
-Proposed states:
-`DRAFT → SUBMITTED → RESPONDED`
+A Work Block may have multiple Submissions. Its current state is a projection from events and the latest valid decision, never a manually edited status.
 
-Outcomes: `SUCCESS, PARTIAL, FAILED, REFUSED, TIMED_OUT, UNKNOWN`.
-A prompt may be `SUPERSEDED` or `RETRIED`, but the original record remains.
+## 2. Prompt and PromptExecution
 
-## 3. Activity entry
+Prompt content lifecycle: `DRAFT → REGISTERED → REDACTED` (redaction is a separate tombstone event; the original event remains).
+PromptExecution outcomes: `SUCCESS`, `PARTIAL`, `FAILED`, `REFUSED`, `TIMED_OUT`, `UNKNOWN`.
+Every execution attempt is recorded. Retry creates a new execution with retry_of_execution_id; it does not mutate the prior attempt. Supersession is a relation/event, not a terminal state that erases history.
 
-Proposed states:
-`RECORDED → SUBMITTED_FOR_APPROVAL → APPROVED`
-or `REJECTED, DISPUTED, ADJUSTED`.
+## 3. Activity
 
-Machine runtime is recorded separately and normally does not require human timesheet approval. Approval policy is project-specific.
+Approval lifecycle: `RECORDED → SUBMITTED_FOR_APPROVAL → APPROVED`; alternative outcomes `REJECTED`, `DISPUTED`, `ADJUSTED`.
+- Author records an entry.
+- A different authorized actor approves or rejects human_effort.
+- A dispute suspends inclusion in approved totals until decided.
+- Adjustment references original entry and states replace/reverse semantics.
+- Machine and agent runtime remain distinct and follow project policy; they are never silently converted into human effort.
 
 ## 4. Pull request and CI
 
-PR lifecycle is sourced from GitHub and mirrored, not redefined. CI attempts are individually recorded. A rerun creates a new attempt record; it does not overwrite the prior failed attempt.
+PR state is mirrored from GitHub as source metadata. A PR is scoped to one Work Block for v1.0. Every CI attempt is an independent event with exact run, attempt, workflow identity, head/tested/base SHAs and workflow-definition SHA. Rerun does not overwrite prior attempt.
 
-## 5. Review finding
+## 5. Review Finding
 
-`OPEN → IN_PROGRESS → RESOLVED_PENDING_VERIFICATION → VERIFIED`
-
-Other dispositions:
-- `ACCEPTED_RISK`
-- `NOT_A_BUG`
-- `DUPLICATE`
-- `OBSOLETE`
-
-A finding may be reopened. Resolution and verification are separate concepts.
+States:
+`OPEN → IN_PROGRESS → RESOLVED_PENDING_VERIFICATION → VERIFIED`.
+Other terminal dispositions: `CLOSED_BY_DISPOSITION` with reason `NOT_A_BUG`, `DUPLICATE`, `OBSOLETE` or `ACCEPTED_RISK`.
+- OPEN → IN_PROGRESS: assignee or authorized lead.
+- IN_PROGRESS → RESOLVED_PENDING_VERIFICATION: fixer supplies correction commit and evidence.
+- RESOLVED_PENDING_VERIFICATION → VERIFIED: a different authorized verifier checks corrected code and relevant CI.
+- Any closed state → REOPENED: PO or authorized reviewer with reason; prior history retained.
+- ACCEPTED_RISK for high/critical severity requires PO approval and expiry/follow-up where relevant.
+GitHub conversation resolution alone never changes DTAS finding state.
 
 ## 6. Acceptance
 
-`DRAFT → SUBMITTED → UNDER_REVIEW → ACCEPTED`
+Acceptance is an immutable one-time decision, not a mutable workflow entity:
+`ACCEPT`, `REJECT`, `CHANGES_REQUESTED`, `REVOKE`.
+A decision records exact Submission, actor, authority grant, policy version, rationale, exceptions and timestamp. No DRAFT/SUBMITTED state exists on the immutable decision record; review workflow belongs to Submission.
 
-Alternative outcomes:
-- `CHANGES_REQUESTED`
-- `REJECTED`
-- `WITHDRAWN`
+A decision may be superseded only by one successor. Two successor decisions from one predecessor are rejected. Revocation requires reason and authority. A later code change creates a new Submission; it does not inherit acceptance. Integration is separately recorded and must match the accepted tree.
 
-Acceptance records are immutable historical decisions. A later acceptance supersedes but does not overwrite an earlier decision.
+## 7. RoleGrant, Assignment and transition enforcement
 
-## 7. State transition controls
+RoleGrant states are `ACTIVE`, `EXPIRED`, `REVOKED`; Assignment states are `ACTIVE`, `ENDED`, `REVOKED`. Both are event-derived and time-bounded.
 
-Every transition records:
-- entity ID and previous state;
-- new state;
-- actor and authority;
-- timestamp;
-- reason;
-- required evidence references;
-- protocol/schema version.
+Every transition event stores aggregate ID/version, from/to, actor, authenticated principal, authority grant, timestamp, reason, evidence refs and protocol version. Validator checks active role and scope at event time. Unauthorized or invalid transitions are rejected and logged as security events.
 
-Transitions that fail authorization or preconditions MUST be rejected and logged as security-relevant events.
+Separation-of-duties defaults:
+- author cannot approve own human time;
+- fixer cannot verify own finding correction;
+- Submission author cannot accept own Submission;
+- delegate cannot accept work they authored or executed.
+Any solo-project exception is explicit, scoped and visibly lower assurance. AI review is advisory and cannot replace mandatory human review.

@@ -1,0 +1,93 @@
+# DTAS AR1 Remediation Register
+
+Source review: DTAS Architecture Review 1, dated 2027-01-01. The original report is retained in the owner's ChatGPT Library at `/DTAS/Reviews/DTAS Architecture Review 1.md`.
+
+Status key:
+- **SPECIFIED** — normative/documentary defect corrected in this branch.
+- **EXTERNAL** — requires Organization owner/admin or GitHub plan/configuration action.
+- **IMPLEMENTATION** — requires implementation and tests; not claimed complete by documentation.
+- **POLICY** — requires a durable Product Owner/project policy decision.
+- **EDITORIAL** — corrected in this branch.
+
+## Product Owner decisions
+
+The following design defaults follow the reviewer's recommendations and are applied as the remediation target. They do not themselves perform external GitHub administration or purchase a plan.
+
+| # | Decision | Target decision | Remaining proof/action |
+|---|---|---|---|
+| 1 | Account and plan | GitHub Organization is an optional operating choice; GitHub Free is an allowed starting profile. A plan with private-repository rulesets provides stronger preventive enforcement but is not mandatory. | **EXTERNAL/POLICY:** PO/admin must designate the account/Organization and record the deployment profile, limits and residual risk; no paid-plan purchase is required. |
+| 2 | Freelancer access to Ledger | No direct Ledger access; intake and authorized projections only | Specified in ARCH/ACL; implement and test in Phase 1. |
+| 3 | Ledger topology | One private Ledger per project; separate restricted financial Ledger | Specified; create repositories and permissions during onboarding. |
+| 4 | Acceptance authority | PO accepts; written, scoped, time-bounded delegate allowed; delegate cannot accept own work | Specified in ACL/PROTO; PO must name any delegate in project policy. |
+| 5 | Non-waivable acceptance gates | Failed required check and open critical finding cannot be waived | Specified in PROTO; implement validator and tests in Phase 2/8. |
+| 6 | Multiple WB per PR | One WB per PR; multi-WB only as one indivisible Submission with all-or-nothing decision; no partial acceptance | Specified in PROTO; implement validator in Phase 2. |
+| 7 | Human time | Self-reported human effort, approved by someone other than the author; explicit solo exception only | Specified in PROTO; approval workflow in Phase 5. |
+| 8 | Rates and costs | Effective-dated RateCard; project-specific billability; financial data separate | Specified in DM/PROTO; exact billability policy must be set per project before work. |
+| 9 | Prompt retention | Full prompt content retained separately from immutable event metadata, with secret scan, retention and redaction | Specified; exact retention period is project policy and must be set before collection. |
+| 10 | External checkpoint | Manual Ledger-head checkpoint after every acceptance | Specified; operator procedure and actual checkpoint evidence required in pilot. |
+| 11 | Evidence retention | At least the contractual dispute period | Specified; exact period must be entered in project policy before pilot. |
+| 12 | Incomplete prompts | Acceptance may proceed with visible AI-usage coverage declaration: none/recorded/partial/unrecorded | Specified; coverage must be included in Submission and reports. |
+
+## Finding status
+
+### P0
+
+| ID | Remediation | Status |
+|---|---|---|
+| AR1-01 | Ledger-side scheduled/manual pull collector, cursors, polling and reconciliation; webhooks are not required | SPECIFIED; IMPLEMENTATION |
+| AR1-02 | Collector and App credentials only in Ledger/control repository; source repos have no Ledger credentials | SPECIFIED; EXTERNAL + IMPLEMENTATION |
+| AR1-03 | No contributor/agent Ledger access; intake and projections; separate financial Ledger; ACL enforcement layers separated | SPECIFIED; EXTERNAL + IMPLEMENTATION |
+| AR1-04 | Sole writer, immutable event files, branch rules, manual external checkpoint | SPECIFIED; EXTERNAL + IMPLEMENTATION |
+| AR1-05 | Immutable events as sole source; canonical envelope, event catalogue, schemas, JCS/SHA-256, projection versions | SPECIFIED; IMPLEMENTATION |
+| AR1-06 | Frozen Submission, repository/base/head/tree SHAs, Integration and tree-match rule | SPECIFIED; IMPLEMENTATION |
+| AR1-07 | Explicit mandatory Acceptance gates, Exception structure and non-waivable failed required check/open critical finding | SPECIFIED; IMPLEMENTATION |
+| AR1-08 | Required check tuple, App/workflow identity, head/tested/base SHA and workflow-definition SHA | SPECIFIED; IMPLEMENTATION |
+
+### P1
+
+| ID | Remediation | Status |
+|---|---|---|
+| AR1-09 | Immediate evidence capture, mandatory acceptance-critical digest, EvidenceBundle and retention policy | SPECIFIED; IMPLEMENTATION |
+| AR1-10 | Cursor reconciliation, deterministic deduplication, gap event and force-push handling | SPECIFIED; IMPLEMENTATION |
+| AR1-11 | UUIDv7, one event per file, one writer, aggregate_version and serialized retry | SPECIFIED; IMPLEMENTATION |
+| AR1-12 | Requirement/RequirementBaseline, stable criteria, source commit/digest and re-baselining | SPECIFIED; IMPLEMENTATION |
+| AR1-13 | Core without project data, per-project Ledger, repository numeric ID/node ID and versioned mapping | SPECIFIED; EXTERNAL + IMPLEMENTATION |
+| AR1-14 | Claimed/authenticated/submitted identities, provenance and assurance; accountable human for agent | SPECIFIED; IMPLEMENTATION |
+| AR1-15 | RoleGrant, Assignment, time bounds and separation-of-duties controls | SPECIFIED; IMPLEMENTATION |
+| AR1-16 | Prompt vs PromptExecution; author/sender/executor, retries, failures and usage | SPECIFIED; IMPLEMENTATION |
+| AR1-17 | Individual N:M trace links with relation, asserted_by and provenance; trailers as hints | SPECIFIED; IMPLEMENTATION |
+| AR1-18 | Materiality rule, Submission AI-usage coverage declaration and no false completeness claim | SPECIFIED; IMPLEMENTATION |
+| AR1-19 | Secret scan, separate prompt payload storage, salted digest and redaction tombstone | SPECIFIED; IMPLEMENTATION |
+| AR1-20 | CommitRelation for rebase/squash/cherry-pick/revert/merge; new SHA requires new evidence | SPECIFIED; IMPLEMENTATION |
+| AR1-21 | One WB per PR; multi-WB only one indivisible Submission; no partial acceptance | SPECIFIED; IMPLEMENTATION |
+| AR1-22 | Full base..head range scan, direct-push reconciliation and TraceabilityException; unresolved commits block | SPECIFIED; IMPLEMENTATION |
+| AR1-23 | Separate measure/basis/approval, overlap validation, adjustment, Submission/Finding links | SPECIFIED; IMPLEMENTATION |
+| AR1-24 | Effective-dated RateCard, CostRecord and separate financial repository | SPECIFIED; POLICY + IMPLEMENTATION |
+| AR1-25 | Unified Finding states, assignee, blocking, disposition, independent verifier and reopen | SPECIFIED; IMPLEMENTATION |
+| AR1-26 | Full transition rules; Submission lifecycle separated from immutable Acceptance decision | SPECIFIED; IMPLEMENTATION |
+| AR1-27 | ACCEPT/REJECT/CHANGES_REQUESTED/REVOKE, linear supersession and authority grant | SPECIFIED; IMPLEMENTATION |
+| AR1-28 | Phase 1 includes event core, writer, collector, cursor, RoleGrant and validator; thin vertical slice precedes expansion | SPECIFIED; IMPLEMENTATION |
+
+### P2
+
+| ID | Remediation | Status |
+|---|---|---|
+| AR1-29 | Versioned metric catalogue, formulas, coverage, N:M allocation, Submission/Finding links | SPECIFIED; Phase 9 |
+| AR1-30 | GitHub Issues/Projects as one-way projections; imported comments snapshotted with digest | SPECIFIED; Phase 2 |
+| AR1-31 | Immutable GitHub user ID; model captured per PromptExecution | SPECIFIED; Phase 1/3 |
+| AR1-32 | PolicyVersion, schema version and upcaster rules; Submission/Acceptance pin policy | SPECIFIED; Phase 1 |
+| AR1-33 | Dispute/Exception lifecycle, metric treatment and import assurance level | SPECIFIED; Phase 5/8 |
+| AR1-34 | Full-SHA pinning, no privileged untrusted checkout, artifact-as-data, prompt-injection boundary | SPECIFIED; Phase 6 |
+
+### P3
+
+| ID | Remediation | Status |
+|---|---|---|
+| AR1-35 | README now calls architecture work Phase 0; finding IDs and phase names are distinct | EDITORIAL |
+| AR1-36 | No-intermediate-PR rule is project delivery discipline, not a universal product principle | EDITORIAL |
+
+## Exit status
+
+This branch closes the **documentation/design pass** for AR1-01…AR1-36. It does not claim operational closure of P0/P1. Before Protocol v1.0 can be approved, the selected deployment profile and its controls/residual risks must be evidenced, the normative changes independently reviewed, and the Phase 0 paper scenario completed. Implementation-level P0/P1 controls must then be implemented and tested in the corresponding phases before Phase 1 is considered complete.
+
+No runtime implementation, production deployment, Organization creation, plan purchase, or Protocol v1.0 approval is performed by this documentation change.

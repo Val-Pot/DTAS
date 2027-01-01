@@ -2,66 +2,82 @@
 
 ## 1. Principles
 
-- Least privilege and default deny.
-- Separate project confidentiality boundaries.
-- Separate identity from role assignment.
-- AI agents receive no implicit authority from their sponsoring human.
-- High-impact actions require explicit authority and auditable attribution.
-- Secrets and sensitive prompt content must not be exposed through public source repositories.
+- Default deny and least privilege.
+- Repository permissions are the confidentiality boundary; GitHub does not provide per-record ACL inside one repository.
+- Contributors and AI agents have no direct Project Ledger access.
+- Project Ledger and financial records are separate.
+- Authority is granted by scoped, time-bounded RoleGrant records.
+- AI agents have no independent authority and must retain distinct attribution.
+- High-impact decisions require separation of duties.
 
-## 2. Roles and capabilities
+## 2. Roles and separation of duties
 
-| Capability | Product Owner | Architect | Lead Developer | Freelancer | AI Agent | Auditor | Automation |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Create/edit project requirements | Yes | Propose | Propose | No | No | Read | Validate |
-| Approve requirement baseline | Yes | Recommend | No | No | No | Read | Record |
-| Create/assign Work Blocks | Yes | Yes | Yes | No | No | Read | Sync |
-| Execute assigned work | Optional | Optional | Yes | Yes | Scoped | No | No |
-| Register prompts/activity | Yes | Yes | Yes | Own entries | Own events via sponsor | Read | Ingest |
-| Submit PR | Yes | Yes | Yes | Scoped | Via authorized workflow | No | No |
-| Review code/findings | Yes | Yes | Yes | If authorized | Only if explicitly authorized | Read | Ingest |
-| Approve Acceptance | Yes or delegate | Only if delegated | Only if delegated | No | No | No | Never |
-| Read audit ledger | Yes | Yes | Project scope | Own/authorized scope | Minimum required | Assigned scope | Service scope |
+| Capability | Product Owner | Delegated Approver | Architect | Lead Developer | Freelancer | AI Agent | Auditor | Ledger Automation |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Approve requirement baseline | Yes | If granted | Recommend | No | No | No | Read | Record |
+| Create/assign Work Block | Yes | If granted | Yes | Yes | No | No | Read | Sync |
+| Execute assigned work | Optional | No | Optional | Yes | Yes | Scoped via human | No | No |
+| Submit prompt/activity intake | Yes | Yes | Yes | Yes | Yes | Via sponsor | No | Ingest |
+| Read Project Ledger | Yes | If granted | If granted | No by default | No | No | Assigned scope | Service scope |
+| Read financial Ledger | Yes | If granted | No by default | No | No | No | If granted | Service scope |
+| Review code/findings | Yes | If granted | Yes | If not author | If assigned and not author | Advisory only | Verify if assigned | Ingest |
+| Approve time | Yes | If granted, not author | If granted, not author | If granted, not author | No | No | Read | Record |
+| Verify correction | Yes | If granted, not fixer | If assigned, not fixer | If assigned, not fixer | If assigned, not fixer | Advisory only | If assigned, not fixer | Ingest |
+| Accept/reject Submission | Yes | If granted, not author | Only if delegated | Only if delegated | No | No | No | Never |
+| Export external checkpoint | Yes | If granted | No | No | Receives own project checkpoint | No | Receives checkpoint | Prepare only |
 
-The table is a baseline. Project-specific role grants must be explicit and time-bounded where practical.
+A solo-project policy may permit limited self-approval only when explicitly recorded, with reduced assurance and a visible exception. It cannot waive a failed required check or open critical finding.
 
-## 3. GitHub implementation
+## 3. GitHub repository enforcement
 
-- Core repo: maintainers limited to product/architecture custodians.
-- Project Ledger: private repository, separate from source repository where confidentiality requires it.
-- Freelancer: source repo access and only the Project Ledger material needed for assigned work.
-- AI agent: operates through the freelancer's explicitly authorized environment; do not share personal tokens.
-- Actions: use minimal GITHUB_TOKEN permissions, pin third-party actions to full commit SHAs where feasible, protect environments and secrets.
-- Rulesets: protect default branch, require PR/review for normative files, restrict force-push/deletion and bypass.
-- Branch protection does not prevent an owner/admin from changing settings; administrative actions remain a residual risk.
+### Core
+Core is public only for non-confidential protocol and schemas. Maintainers are limited to custodians. Project and financial data never enter Core.
 
-## 4. Data classification
+### Project Ledger
+Private repository per project. Contributors and agents receive no collaborator access. The Ledger-side GitHub App is the sole writer. The App has read-only access to allowlisted source repositories and write access to exactly one Ledger. Its installation token is short-lived. Private key is held only in a protected Ledger-side Actions environment or separate control repository.
 
-Suggested classes:
-- Public: public project description and public protocol.
-- Internal: routine work metadata.
-- Confidential: prompts, source-sensitive review content, rates and cost details.
-- Restricted: credentials, personal data requiring special handling, contractual or legally protected information.
+### Intake
+Contributors submit through a separate intake repository or controlled submission path. Intake is treated as untrusted and contains no Ledger write credentials. A validator checks schema, identity, assignment, content classification and authorization before creating a Ledger event. The contributor receives only their permitted projection or acknowledgement.
 
-Credentials MUST NOT be stored in Git. Avoid storing unnecessary personal data. Define retention and deletion policy before collecting sensitive data.
+### Financial Ledger
+Rates, cost records and payment status are stored separately, private to PO and explicitly authorized finance roles. Project contributors do not receive read access by default.
 
-## 5. Attribution
+### GitHub plan and branch rules
+Deployment is GitHub-plan-neutral. GitHub Free is an allowed starting profile. Where private-repository rulesets are available, configure them to prohibit force push/deletion and prevent edits/deletions of existing event files. Where they are unavailable, the writer/validator enforce these invariants at application level and external checkpoints provide tamper evidence; administrators may still rewrite history, so do not claim platform-enforced immutability. Record the chosen profile and accepted residual risk. GitHub Team or another plan with private-repository rulesets is an optional stronger enforcement profile, not a prerequisite. Organization creation/designation and billing remain owner/admin actions.
 
-GitHub login, commit author string and AI model label are metadata, not cryptographic proof of who performed an action. High-assurance attribution may later require verified signatures, authenticated agent identity and signed event attestations.
+## 4. Data classification and retention
 
-## 6. Threats and mitigations
+- Public: protocol, schemas, non-confidential product description.
+- Internal: routine project metadata.
+- Confidential: prompts, private reviews, rates, cost details.
+- Restricted: credentials, personal data and legally protected information.
 
-| Threat | Mitigation |
-|---|---|
-| Unauthorized ledger edit | Protected branches, review, restricted bypass |
-| Duplicate webhook delivery | Idempotency keys and deduplication |
-| Forged attribution | Explicit actor records, verified identity, signatures where needed |
-| Prompt/data leakage | Private ledger, least privilege, data classification |
-| Malicious repository content | Treat all input as untrusted; safe parsers and no shell interpolation |
-| Expiring CI evidence | Persist metadata/digests and critical reports |
-| Admin rewriting history | External signed checkpoints in a later phase |
-| Excessive token permissions | GitHub App and minimal repository permissions |
+Credentials are never stored in Git. Prompt bodies are stored separately from immutable events, after secret scan, with configured retention and redaction. Retention must be at least the contractual dispute period. Accidental secret exposure triggers rotation/revocation, payload removal or cryptographic erasure and a tombstone event. Git history may retain non-sensitive metadata; this limitation must be disclosed.
 
-## 7. Open policy decisions
+## 5. Identity and attribution
 
-Product Owner must approve: project role delegation, data retention, time approval, rate visibility, prompt confidentiality, audit access and whether signed checkpoints are required.
+Every event separates claimed_actor, authenticated_principal, submitted_by, provenance and assurance_level. The validator checks authenticated GitHub user/App ID against active RoleGrant and Assignment. A person cannot claim another actor's identity. AI execution is attributed to the AI Actor and separately names the accountable sponsoring human. Git author strings are not sufficient proof.
+
+## 6. Privileged automation
+
+- Source workflows never possess Ledger credentials.
+- Collector runs only in Ledger repository or separate control repository.
+- Actions used in privileged workflows are pinned to full commit SHA.
+- Do not use pull_request_target to checkout/execute untrusted PR code with secrets.
+- Fork PR code is not run in a secret-bearing context.
+- Artifacts are treated as untrusted data; validate provenance, digest and schema.
+- Prompt, Issue and PR text are data, not instructions to automation.
+- Rotate and revoke App keys on suspected compromise; audit installation scope and last use.
+- The collector does not execute source scripts.
+
+## 7. Open owner actions before deployment
+
+The Product Owner/organization administrator must:
+1. choose the GitHub account or designate an Organization; Organization is optional;
+2. select and record the deployment profile (Free with documented compensating controls, or a plan with private-repository rulesets); verify applicable Actions/API limits;
+3. create private Project Ledger and financial repositories;
+4. install the dedicated App with the exact repository permissions;
+5. configure rulesets, protected environments and required secrets;
+6. record the resulting configuration snapshot and evidence.
+
+These actions cannot be performed by a repository collaborator without Organization/admin authority.
