@@ -41,7 +41,7 @@ Required provenance values: `observed`, `self_reported`, `approved`, `inferred`,
 
 ## 3. Event catalogue
 
-Event types are namespaced and versioned. The initial catalogue includes:
+Event types are stable versioned identifiers; domain prefixes are used where applicable. The initial catalogue includes:
 - project: `project.registered`, `project.repository_linked`, `project.policy_changed`;
 - access: `role_granted`, `role_revoked`, `assignment.created`, `assignment.changed`;
 - requirements: `requirement.baseline_approved`, `requirement.changed`;
