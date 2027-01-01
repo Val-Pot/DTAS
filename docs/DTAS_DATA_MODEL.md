@@ -83,7 +83,7 @@ A baseline is immutable. WorkBlock references baseline ID and stable criterion I
 Status is computed from events and Submission/Acceptance history; it is not edited directly.
 
 ### Prompt and PromptExecution
-`Prompt(prompt_id, author_actor_id, sender_actor_id, work_block_id, content_ref?, salted_digest?, content_status, created_event_id)`. Every Prompt is bound to exactly one Work Block at creation. `commit.linked.execution_id` links a commit to its PromptExecution; it is null only for explicitly manual work. Prompt author and intake sender are distinct identities; PromptExecution separately records the sender and executor for each run.
+`Prompt(prompt_id, author_actor_id, sender_actor_id, work_block_id, content_ref?, salted_digest?, content_status, created_event_id)`. Every Prompt is bound to exactly one Work Block at creation. `commit.linked.execution_id` links a commit to its PromptExecution; it may be omitted or null only for explicitly manual work. Prompt author and intake sender are distinct identities; PromptExecution separately records the sender and executor for each run.
 `PromptExecution(execution_id, prompt_id, sender_actor_id, executor_actor_id, model_id_as_reported?, tool_id?, started_at, finished_at?, outcome, retry_of_execution_id?, output_refs[], usage?, provenance)`.
 Outcomes: `success`, `partial`, `failed`, `refused`, `timed_out`, `unknown`. Failed and retried executions are first-class records. Prompt author, sender and executor are distinct roles.
 
