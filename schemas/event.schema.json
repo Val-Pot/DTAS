@@ -1140,7 +1140,8 @@
         "content_digest",
         "criterion_ids",
         "approved_by",
-        "approved_at"
+        "approved_at",
+        "requirement_id"
       ],
       "properties": {
         "baseline_id": {
@@ -1182,6 +1183,10 @@
         "approved_at": {
           "type": "string",
           "format": "date-time"
+        },
+        "requirement_id": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: requirement.baseline_approved."
@@ -1193,7 +1198,8 @@
         "previous_baseline_id",
         "new_baseline_id",
         "change_reason",
-        "affected_work_block_ids"
+        "affected_work_block_ids",
+        "requirement_id"
       ],
       "properties": {
         "previous_baseline_id": {
@@ -1211,6 +1217,10 @@
             "type": "string"
           },
           "uniqueItems": true
+        },
+        "requirement_id": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: requirement.changed."
@@ -1879,7 +1889,9 @@
         "disposition",
         "owner_actor_id",
         "due_at",
-        "reason"
+        "reason",
+        "provider_id",
+        "provider_instance_id"
       ],
       "properties": {
         "exception_id": {
@@ -1904,6 +1916,14 @@
         },
         "reason": {
           "type": "string"
+        },
+        "provider_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provider_instance_id": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: traceability.exception_recorded."
@@ -1949,7 +1969,9 @@
               "head_sha",
               "tree_sha",
               "commit_shas",
-              "work_block_ids"
+              "work_block_ids",
+              "provider_id",
+              "provider_instance_id"
             ],
             "properties": {
               "repository_id": {
@@ -1981,6 +2003,14 @@
                 },
                 "minItems": 1,
                 "uniqueItems": true
+              },
+              "provider_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "provider_instance_id": {
+                "type": "string",
+                "minLength": 1
               }
             },
             "additionalProperties": false
@@ -2325,13 +2355,15 @@
         "finding_id",
         "disposition",
         "reason",
-        "approved_by",
+        "reviewer_approval",
+        "evidence_refs",
         "policy_version_id",
-        "severity"
+        "product_owner_approval"
       ],
       "properties": {
         "finding_id": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "disposition": {
           "enum": [
@@ -2342,56 +2374,64 @@
           ]
         },
         "reason": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
-        "approved_by": {
-          "type": "string"
+        "reviewer_approval": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "actor_id",
+            "approved_at"
+          ],
+          "properties": {
+            "actor_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "approved_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
         },
         "policy_version_id": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
-        "expires_at": {
+        "product_owner_approval": {
           "type": [
-            "string",
+            "object",
             "null"
           ],
-          "format": "date-time"
-        },
-        "severity": {
-          "enum": [
-            "low",
-            "medium",
-            "high",
-            "critical"
-          ]
-        }
-      },
-      "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: finding.dispositioned.",
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "severity": {
-                "const": "critical"
-              }
+          "additionalProperties": false,
+          "required": [
+            "actor_id",
+            "approved_at"
+          ],
+          "properties": {
+            "actor_id": {
+              "type": "string",
+              "minLength": 1
             },
-            "required": [
-              "severity"
-            ]
-          },
-          "then": {
-            "properties": {
-              "disposition": {
-                "enum": [
-                  "NOT_A_BUG",
-                  "DUPLICATE",
-                  "OBSOLETE"
-                ]
-              }
+            "approved_at": {
+              "type": "string",
+              "format": "date-time"
             }
           }
         }
-      ]
+      },
+      "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: finding.dispositioned.",
+      "allOf": []
     },
     "acceptance_decided": {
       "type": "object",
@@ -2955,11 +2995,15 @@
                 "type": "string",
                 "minLength": 1
               },
-              "check_name": {
+              "workflow_path": {
                 "type": "string",
                 "minLength": 1
               },
-              "workflow_identity": {
+              "runner_or_app_identity": {
+                "type": "string",
+                "minLength": 1
+              },
+              "job_name": {
                 "type": "string",
                 "minLength": 1
               }
