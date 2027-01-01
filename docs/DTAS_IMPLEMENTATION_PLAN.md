@@ -5,7 +5,7 @@
 ## Phase 0 — Architecture and normative foundation
 
 Deliverables:
-- approved repository topology and owner configuration evidence;
+- approved repository topology and deployment-profile evidence (GitHub Free with compensating controls is permitted; a plan with private-repository rulesets is optional);
 - canonical event envelope, event catalogue, JSON Schemas, JCS/SHA-256 and projection versioning;
 - single Ledger writer, pull collector, cursor and reconciliation design;
 - RoleGrant, Assignment and enforceable ACL;
@@ -22,7 +22,7 @@ Exit: all Phase 0 acceptance criteria pass and the Product Owner records approva
 
 Deliverables: schema validator, event catalogue, deterministic projection/upcaster framework, UUIDv7 event IDs, aggregate_version concurrency checks, sole writer, protected branch policy, pull collector, IngestionCursor, gap detection, RoleGrant/Assignment validation, external checkpoint procedure, tests, operator docs and end-to-end registration/ingestion scenario.
 
-Acceptance: concurrent/stale transitions are rejected; source repository cannot write Ledger; collector resumes from cursor and reconciles missed events; old event files cannot be changed or deleted under enforced rules; independent checkpoint detects a rewritten head.
+Acceptance: concurrent/stale transitions are rejected; source repository cannot write Ledger; collector resumes from cursor and reconciles missed events; the writer rejects event-file mutation/deletion; where supported, repository rules enforce those restrictions; the documented deployment profile accurately states its administrator-rewrite risk; an independent checkpoint detects a rewritten head.
 
 ## Phase 2 — Thin Work-to-Acceptance vertical slice
 
