@@ -1,0 +1,98 @@
+# DTAS Event Contracts
+
+**Status:** normative draft companion to Protocol v0.2.  
+**Scope:** event payload, transition authority and idempotency contracts for every event in the initial catalogue.
+
+The complete structural and payload JSON Schema is `schemas/event.schema.json`; it composes the canonical envelope schema in `schemas/event-envelope.schema.json` with one strict payload definition per event type. JSON Schema validation is necessary but not sufficient: the writer MUST also enforce the authorization, lifecycle and idempotency rules below.
+
+## 1. Universal append and authorization rules
+
+1. The authenticated principal MUST resolve to an active provider-qualified Actor identity. `claimed_actor_id` and `submitted_by` are separately validated and cannot override the authenticated principal.
+2. The writer MUST resolve an active RoleGrant and, where applicable, Assignment for the project, aggregate, operation and event time. Scope and expiry are checked at event time.
+3. An AI Actor cannot independently hold authority. Its sponsoring human is separately attributable; the AI execution cannot exceed that human's scoped grant.
+4. Every aggregate event MUST use the expected current `aggregate_version + 1`. A stale version is rejected; the caller must reread and re-evaluate. The writer never silently rebases conflicting domain transitions.
+5. An idempotency key is deterministic for the domain operation. Repeating the same key and same canonical payload returns the original event reference. Reusing a key with different payload is a conflict and MUST be rejected.
+6. Source-observation idempotency keys include provider ID, provider-instance ID, immutable repository ID, immutable source object ID, event/action, source revision and attempt where applicable. Mutable display names, URLs and timestamps alone are never sufficient.
+7. Events are immutable, one event per file. Correction, reversal, revocation and supersession append a new event referencing the original; they never edit it.
+8. A schema-valid event with invalid authority, invalid state transition, stale aggregate version, unresolved ingestion gap or duplicate/conflicting idempotency key MUST be rejected.
+
+## 2. Event-specific transition, authority and idempotency
+
+| Event type | Allowed transition / precondition | Authorized actor | Idempotency key |
+|---|---|---|---|
+| `project.registered` | Project absent → registered; one registration per project ID. | Product Owner | project ID + registration |
+| `project.repository_linked` | Add a new provider-qualified repository mapping; immutable identity cannot be silently reassigned. | Product Owner / authorized project admin | project ID + provider instance + repository ID + role + effective event |
+| `project.policy_changed` | Current policy → new immutable PolicyVersion; previous version must match. | Product Owner | project ID + new policy version ID |
+| `role_granted` | Absent/revoked grant → active grant with bounded scope and term. | Product Owner or authorized grant administrator | grant ID |
+| `role_revoked` | Active grant → revoked; reason required. | Product Owner or authorized grant administrator | grant ID + revoke operation |
+| `assignment.created` | No active equivalent assignment → active assignment. | Product Owner / authorized lead | assignment ID |
+| `assignment.changed` | Active assignment → new scoped version; cannot expand beyond grantor authority. | Product Owner / authorized lead | assignment ID + assignment version |
+| `requirement.baseline_approved` | Draft baseline → approved immutable baseline; source commit and digest required. | Product Owner / delegated requirement approver | baseline ID + content digest |
+| `requirement.changed` | Current baseline → successor baseline; affected Work Blocks require re-baselining. | Product Owner / delegated requirement approver | new baseline ID |
+| `work_block.created` | Work Block absent → DRAFT; approved baseline and stable criteria required. | Product Owner / authorized lead | Work Block ID |
+| `work_block.transitioned` | Only transitions listed in DTAS_LIFECYCLES; state and expected version must match. | Role authorized for the specific transition | Work Block ID + aggregate version |
+| `work_block.cancelled` | Non-terminal Work Block → CANCELLED; reason required. | Product Owner / scoped delegate | Work Block ID + cancel operation |
+| `prompt.created` | New material prompt record; content is secret-scanned before acceptance. | Authenticated prompt author/sender or authorized intake service | prompt ID + content digest |
+| `prompt.execution_started` | Registered prompt → new execution attempt; retry is a new execution. | Authenticated executor / authorized agent runtime | execution ID |
+| `prompt.execution_finished` | Started execution → one terminal outcome; a terminal attempt cannot be overwritten. | Authenticated executor / authorized agent runtime | execution ID + finish |
+| `prompt.content_redacted` | Existing prompt payload → redaction tombstone; erase/remove payload and retain safe audit metadata. | Product Owner / privacy-authorized operator | prompt ID + redaction operation |
+| `activity.recorded` | New activity entry; measure/basis and source evidence required. | The reporting actor or authorized measurement service | activity ID |
+| `activity.approved` | Submitted human_effort → approved; approver differs from author unless explicit solo exception. | Authorized non-author approver | activity ID + approval |
+| `activity.rejected` | Submitted activity → rejected; reason required. | Authorized non-author approver | activity ID + rejection |
+| `activity.disputed` | Recorded/approved entry → disputed; disputed amount excluded from approved totals. | Affected actor / Product Owner / authorized auditor | dispute ID + activity ID |
+| `activity.adjusted` | Append replacement/reversal referencing original activity; original remains immutable. | Original author or authorized finance/time administrator; approval rules still apply | new activity ID + original activity ID |
+| `commit.observed` | Previously unseen source commit → observed; source object identity and revision retained. | Ledger collector | provider instance + repository ID + commit SHA |
+| `commit.linked` | Observed commit → explicit Work Block relation; asserted actor and provenance retained. | Assigned contributor or authorized lead; collector validates, does not invent attribution | repository ID + commit SHA + Work Block ID + relation |
+| `commit.relation_recorded` | Add immutable source→target commit relation; both commits must be known or explicitly imported. | Authenticated author / authorized reviewer | repository ID + source SHA + target SHA + relation |
+| `traceability.exception_recorded` | Unlinked commit → owned exception with due date and disposition. | Product Owner / authorized lead | exception ID |
+| `submission.frozen` | Eligible Work Block(s) → immutable Submission; membership, baselines, criteria, SHAs, evidence and AI coverage freeze together. | Assigned submitter; validator enforces completeness | submission ID |
+| `submission.integrated` | Accepted Submission → separately recorded integration; integrated tree must match accepted tree. | Ledger collector / authorized verifier | Submission ID + repository ID + integrated SHA |
+| `submission.withdrawn` | Frozen but undecided Submission → withdrawn; reason required; no prior evidence is erased. | Submission author or Product Owner | Submission ID + withdraw operation |
+| `ci.attempt_observed` | New provider CI attempt → observed; exact check tuple, attempt and SHAs retained. | Ledger collector | provider instance + repository ID + run ID + attempt + job identity |
+| `ci.evidence_captured` | Observed CI attempt → evidence captured with digest; capture is immutable. | Ledger collector / evidence service | evidence ID + digest |
+| `finding.opened` | Finding absent → OPEN; severity, blocking, affected Work Block/Submission and description required. | Authorized reviewer / Product Owner | finding ID |
+| `finding.assigned` | Open finding → assigned/reassigned; assignee must have scoped access. | Product Owner / authorized review lead | finding ID + assignment version |
+| `finding.transitioned` | Only transitions listed in DTAS_LIFECYCLES; fixer cannot self-verify correction. | Assignee for work transitions; independent authorized verifier for VERIFIED; PO/reviewer for REOPENED | finding ID + aggregate version |
+| `finding.dispositioned` | Open finding → permitted disposition; high/critical ACCEPTED_RISK requires Product Owner approval. | Product Owner or explicitly delegated approver; non-waivable gates remain | finding ID + disposition version |
+| `acceptance.decided` | Frozen, eligible Submission → ACCEPT / REJECT / CHANGES_REQUESTED; all gates checked atomically. | Product Owner or valid scoped delegate, never an author/executor of included work | Submission ID + decision sequence |
+| `acceptance.revoked` | Existing acceptance → revoked; reason and authority required; does not erase original decision. | Product Owner / scoped delegate with revoke authority | Acceptance ID + revoke operation |
+| `acceptance.superseded` | Exactly one successor decision supersedes predecessor; branching successor chains are rejected. | Product Owner / scoped delegate | predecessor Acceptance ID + successor Acceptance ID |
+| `ingestion.cursor_advanced` | Advance only after every discovered object in the interval is validated and durably recorded. | Sole Ledger writer | source repository + stream + new cursor |
+| `ingestion.gap_detected` | Missing/unreconstructable source range → explicit unresolved Gap; affected acceptance is blocked. | Ledger collector | source repository + stream + gap range + source revision |
+| `exception.recorded` | Record a policy exception with violation, risk, authority, expiry/follow-up; cannot waive non-waivable gates. | Authority explicitly named by the policy for that exception class | exception ID |
+| `dispute.opened` | Undisputed subject → disputed; evidence and claimant required. | Affected actor / Product Owner / authorized auditor | dispute ID |
+| `dispute.decided` | Open dispute → decided; decision and reviewer required. | Authorized independent reviewer / Product Owner | dispute ID + decision version |
+| `checkpoint.exported` | Current Ledger head → externally retained checkpoint; export after each Acceptance. | Ledger automation prepares; Product Owner/operator distributes and retains | checkpoint ID + Ledger head SHA |
+
+## 3. Acceptance gate evaluation
+
+The writer MUST evaluate all gates against the exact frozen Submission in one serialized decision operation:
+
+- latest completed attempt for every required check tuple is successful and bound to the exact Submission head/base semantics;
+- no open blocking finding remains;
+- no open critical finding remains, even if incorrectly marked non-blocking;
+- every stable criterion has a result and evidence; failed criteria block unless a permitted non-critical Exception applies;
+- RequirementBaseline and PolicyVersion remain current;
+- every commit in the complete base..head range is linked or covered by a valid TraceabilityException;
+- EvidenceBundle is frozen and every acceptance-critical digest verifies;
+- all Work Blocks in a multi-Work-Block Submission are accepted or rejected together;
+- the decision-maker has current authority and is not the author/executor of any included work.
+
+A failed required check or open critical finding is non-waivable. No exception, solo-project policy or delegated authority can bypass either gate.
+
+## 4. Collector cursor protocol
+
+1. Read the last committed cursor and provider instance/repository identity.
+2. Fetch a bounded page/range using stable provider pagination tokens or source revisions.
+3. Normalize source objects and derive deterministic source idempotency keys.
+4. Validate source identity, schema, immutable refs and provenance.
+5. Append all newly observed event records through the sole writer.
+6. Verify every discovered object in the page/range is either durably recorded or explicitly represented by a gap.
+7. Only then append `ingestion.cursor_advanced` with previous/new cursor and discovered/recorded counts.
+8. Periodically perform a full reconciliation independent of webhook delivery and cursor advancement. Reconcile current PR/MR state, all required CI attempts, direct pushes, force-push/rewrite signals and source objects within the configured retention window.
+9. If a source object has disappeared or cannot be reconstructed, append `ingestion.gap_detected`; do not silently skip it. If the gap touches a Submission range or acceptance-critical evidence, Acceptance is blocked until resolved or the affected Submission is replaced.
+10. A failed writer commit does not advance the cursor. Retry replays the same idempotency keys and must not duplicate events.
+
+## 5. Versioning
+
+Each payload schema has an independent `event_schema_version`. A breaking payload change requires a new major schema version and an explicit upcaster for projections. Existing event files are never rewritten. Protocol version and event schema version are distinct: Protocol v0.2 events MUST carry `protocol_version: "0.2"` until a separately approved protocol version takes effect.
