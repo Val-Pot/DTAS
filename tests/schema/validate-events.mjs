@@ -7,6 +7,9 @@ const schema = JSON.parse(fs.readFileSync("schemas/event.schema.json", "utf8"));
 const ajv = new Ajv2020({ allErrors: true, strict: false, validateFormats: true });
 addFormats(ajv, { mode: "full" });
 ajv.addSchema(envelope);
+const variants = schema.allOf.find((x) => Array.isArray(x.oneOf)).oneOf;
+if (variants.length !== 49) throw new Error("Expected 49 event variants, found " + variants.length);
+if (new Set(variants.map((x) => x.properties.event_type.const)).size !== 49) throw new Error("Duplicate event type variants");
 const validate = ajv.compile(schema);
 
 const base = {
@@ -82,10 +85,15 @@ expectInvalid("duplicate membership object", duplicateMembership);
 const manualCommit = structuredClone(base);
 manualCommit.event_type = "commit.linked";
 manualCommit.payload = { provider_id: "github", provider_instance_id: "github.com", repository_id: "repo-1", commit_sha: "a".repeat(40), work_block_id: "WB-1", relation: "manual", asserted_by: "A1",  };
-expectValid("manual commit with explicit null execution", manualCommit);
+expectValid("manual commit without execution ID", manualCommit);
 
 const generatedWithoutExecution = structuredClone(manualCommit);
 generatedWithoutExecution.payload.relation = "generated";
 expectInvalid("generated commit link without execution_id", generatedWithoutExecution);
 
-console.log("DTAS schema validation: 2 valid and 9 invalid cases passed.");
+const submitterCriterion = structuredClone(duplicateMembership);
+submitterCriterion.payload.work_block_memberships = [membership];
+submitterCriterion.payload.criterion_results = [{ criterion_id: "C1", result: "pass", evidence_refs: ["evidence://1"], work_block_id: "WB-1" }];
+expectInvalid("submitter-supplied criterion result", submitterCriterion);
+
+console.log("DTAS schema validation: 2 valid and 10 invalid cases passed.");
