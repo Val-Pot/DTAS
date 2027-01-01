@@ -55,7 +55,7 @@ Event types are namespaced and versioned. The initial catalogue includes:
 - acceptance: `acceptance.decided`, `acceptance.revoked`, `acceptance.superseded`;
 - controls: `ingestion.cursor_advanced`, `ingestion.gap_detected`, `exception.recorded`, `dispute.opened`, `dispute.decided`, `checkpoint.exported`.
 
-Each event type MUST have a JSON Schema with required payload fields, allowed transitions, actor authority and idempotency-key rules. Unknown event types are rejected, not ignored. Schema and projection rules are versioned.
+The canonical envelope structure is defined in `schemas/event-envelope.schema.json`. Each event type MUST additionally have its own versioned payload JSON Schema with required payload fields, allowed transitions, actor authority and idempotency-key rules. The envelope schema alone does not validate event-specific payloads. Unknown event types are rejected, not ignored. Schema and projection rules are versioned.
 
 ## 4. Entities
 
