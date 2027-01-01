@@ -87,7 +87,7 @@ This protocol defines the rules for authorizing, recording, tracing, reviewing a
 3. Acceptance MUST refer to a specific Submission. An unstructured list of accepted SHAs is insufficient.
 4. Mandatory acceptance gates:
    - all required checks succeeded for the exact Submission SHA and required check tuple;
-   - no open blocking finding remains;
+   - no open blocking finding remains, and no open critical finding remains regardless of its blocking flag;
    - every criterion has pass/fail and evidence; every failed criterion blocks acceptance unless a permitted Exception explicitly applies;
    - requirement baseline and policy version are current;
    - every commit in base..head is traced or covered by a valid TraceabilityException;
@@ -97,7 +97,7 @@ This protocol defines the rules for authorizing, recording, tracing, reviewing a
 7. Silence, merge, deployment, green badge or review-thread resolution MUST NOT imply acceptance.
 8. Acceptance decisions are immutable one-time events: ACCEPT, REJECT, CHANGES_REQUESTED or REVOKE. Revocation requires reason and authority. A later decision forms a linear supersession chain; two successor decisions from one predecessor are rejected.
 9. Integration after acceptance is recorded separately. Integrated tree must match accepted tree. If it differs, acceptance does not transfer; new verification and decision are required.
-10. Authority grant and policy version are captured with the decision. Delegation is written, scoped, time-bounded and cannot authorize self-acceptance of the delegate's own work.
+10. Authority grant and policy version are captured with the decision. Delegation is written, scoped, time-bounded and cannot authorize acceptance of work the delegate authored or executed. The same separation-of-duties rule applies to the Product Owner; any explicitly approved solo-project exception must be separately recorded and visibly lower assurance, and can never waive a failed required check or open critical finding.
 
 ## 10. Access control and Ledger integrity
 
