@@ -95,7 +95,7 @@ This protocol defines the rules for authorizing, recording, tracing, reviewing a
 5. A failing required check and an open critical finding are non-waivable in v1.0. They cannot be bypassed by Exception.
 6. Other exceptions require violation, risk, authorizing person, expiry where relevant, follow-up Work Block and effect on acceptance/metrics.
 7. Silence, merge, deployment, green badge or review-thread resolution MUST NOT imply acceptance.
-8. Acceptance decisions are immutable one-time events: ACCEPT, REJECT, CHANGES_REQUESTED or REVOKE. Revocation requires reason and authority. A later decision forms a linear supersession chain; two successor decisions from one predecessor are rejected.
+8. Acceptance decisions are immutable one-time events with outcomes ACCEPT, REJECT or CHANGES_REQUESTED. Revocation is a separate `acceptance.revoked` event with reason and authority; supersession is a separate event that links one successor decision to its predecessor. A later decision forms a linear supersession chain; two successor decisions from one predecessor are rejected.
 9. Integration after acceptance is recorded separately. Integrated tree must match accepted tree. If it differs, acceptance does not transfer; new verification and decision are required.
 10. Authority grant and policy version are captured with the decision. Delegation is written, scoped, time-bounded and cannot authorize acceptance of work the delegate authored or executed. The same separation-of-duties rule applies to the Product Owner; any explicitly approved solo-project exception must be separately recorded and visibly lower assurance, and can never waive a failed required check or open critical finding.
 
