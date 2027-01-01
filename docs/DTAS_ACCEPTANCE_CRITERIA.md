@@ -17,7 +17,7 @@ Phase 0 is accepted only when all mandatory criteria below have durable evidence
 ## B. Event and data model
 
 - [ ] Immutable events are the only source of truth; projections are reproducible.
-- [ ] Canonical envelope, UUIDv7 ID, aggregate_version, event catalogue and JSON Schemas are defined.
+- [ ] Canonical envelope, UUIDv7 ID, aggregate_version, event catalogue, strict payload schema for every event type, and event authority/transition/idempotency contracts are defined.
 - [ ] JCS canonicalization and SHA-256 digest are specified.
 - [ ] Provenance, authenticated principal and assurance level are separate.
 - [ ] Requirement, RequirementBaseline and stable criterion IDs are defined.
@@ -36,7 +36,7 @@ Phase 0 is accepted only when all mandatory criteria below have durable evidence
 - [ ] RateCard/CostRecord and billability policy are explicit.
 - [ ] Finding statuses, dispositions, assignment and independent verification are explicit.
 - [ ] Submission is frozen; every included Work Block and its baseline/criteria are pinned; every PR/MR maps to exactly one Work Block; multi-Work-Block Submission is explicitly indivisible and all-or-nothing; Acceptance refers to exact repository, base/head/tree SHA and evidence.
-- [ ] Required checks, blocking findings, criteria and traceability are mandatory gates.
+- [ ] Required checks, blocking findings, all open critical findings, criteria and traceability are mandatory gates.
 - [ ] Failed required check and open critical finding are non-waivable.
 - [ ] Silence, merge and deployment are not acceptance.
 - [ ] Revocation and linear supersession rules are explicit.
