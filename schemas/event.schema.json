@@ -1673,13 +1673,13 @@
       "additionalProperties": false,
       "required": [
         "submission_id",
-        "work_block_ids",
         "indivisible",
         "policy_version_id",
         "ai_usage",
         "repository_snapshots",
         "criterion_results",
-        "evidence_bundle_id"
+        "evidence_bundle_id",
+        "work_block_memberships"
       ],
       "properties": {
         "submission_id": {
@@ -1717,7 +1717,8 @@
               "base_sha",
               "head_sha",
               "tree_sha",
-              "commit_shas"
+              "commit_shas",
+              "work_block_ids"
             ],
             "properties": {
               "repository_id": {
@@ -1737,6 +1738,15 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "work_block_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1,
+                "uniqueItems": true
               }
             },
             "additionalProperties": false
@@ -1750,7 +1760,8 @@
             "required": [
               "criterion_id",
               "result",
-              "evidence_refs"
+              "evidence_refs",
+              "work_block_id"
             ],
             "properties": {
               "criterion_id": {
@@ -1767,6 +1778,10 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "work_block_id": {
+                "type": "string",
+                "minLength": 1
               }
             },
             "additionalProperties": false
@@ -1774,9 +1789,73 @@
         },
         "evidence_bundle_id": {
           "type": "string"
+        },
+        "work_block_memberships": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": false,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "work_block_id",
+              "work_block_aggregate_version",
+              "requirement_baseline_id",
+              "criterion_ids",
+              "membership_digest"
+            ],
+            "properties": {
+              "work_block_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "work_block_aggregate_version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "requirement_baseline_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "criterion_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "membership_digest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          }
         }
       },
-      "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: submission.frozen."
+      "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: submission.frozen.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "work_block_memberships": {
+                "minItems": 2
+              }
+            },
+            "required": [
+              "work_block_memberships"
+            ]
+          },
+          "then": {
+            "properties": {
+              "indivisible": {
+                "const": true
+              }
+            }
+          }
+        }
+      ]
     },
     "submission_integrated": {
       "type": "object",
