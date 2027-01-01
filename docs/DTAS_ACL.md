@@ -23,10 +23,10 @@
 | Review code/findings | Yes | If granted | Yes | If not author | If assigned and not author | Advisory only | Verify if assigned | Ingest |
 | Approve time | Yes | If granted, not author | If granted, not author | If granted, not author | No | No | Read | Record |
 | Verify correction | Yes | If granted, not fixer | If assigned, not fixer | If assigned, not fixer | If assigned, not fixer | Advisory only | If assigned, not fixer | Ingest |
-| Accept/reject Submission | Yes | If granted, not author | Only if delegated | Only if delegated | No | No | No | Never |
+| Accept/reject Submission | Only if not author/executor | If granted, not author/executor | Only if delegated and not author/executor | Only if delegated and not author/executor | No | No | No | Never |
 | Export external checkpoint | Yes | If granted | No | No | Receives own project checkpoint | No | Receives checkpoint | Prepare only |
 
-A solo-project policy may permit limited self-approval only when explicitly recorded, with reduced assurance and a visible exception. It cannot waive a failed required check or open critical finding.
+A solo-project policy may permit limited self-approval only when explicitly recorded, with reduced assurance and a visible exception. The exception must be narrowly scoped and cannot waive a failed required check or open critical finding.
 
 ## 3. Repository enforcement by provider
 
@@ -84,3 +84,7 @@ The Product Owner/provider administrator must:
 6. record the resulting configuration snapshot and evidence.
 
 These actions cannot be performed by a repository collaborator without Organization/admin authority.
+
+### Actor registration after bootstrap
+
+The one-time bootstrap principal may register only the initial Product Owner Actor. Once the initial owner RoleGrant is durable and bootstrap credentials are revoked, additional Actor identities are registered by the Product Owner or a project administrator holding an active, project-scoped `actor.register` grant. Registration does not itself grant project roles; a separate `role_granted` event is required.

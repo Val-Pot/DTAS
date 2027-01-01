@@ -17,7 +17,7 @@ Phase 0 is accepted only when all mandatory criteria below have durable evidence
 ## B. Event and data model
 
 - [ ] Immutable events are the only source of truth; projections are reproducible.
-- [ ] Canonical envelope, UUIDv7 ID, aggregate_version, event catalogue and JSON Schemas are defined.
+- [ ] Canonical envelope, UUIDv7 ID, aggregate_version, event catalogue, strict payload schema for every event type, and event authority/transition/idempotency contracts are defined.
 - [ ] JCS canonicalization and SHA-256 digest are specified.
 - [ ] Provenance, authenticated principal and assurance level are separate.
 - [ ] Requirement, RequirementBaseline and stable criterion IDs are defined.
@@ -35,8 +35,8 @@ Phase 0 is accepted only when all mandatory criteria below have durable evidence
 - [ ] Time measure, basis, approval, overlap, correction and dispute rules are explicit.
 - [ ] RateCard/CostRecord and billability policy are explicit.
 - [ ] Finding statuses, dispositions, assignment and independent verification are explicit.
-- [ ] Submission is frozen and Acceptance refers to exact requirement, repository, base/head/tree SHA and evidence.
-- [ ] Required checks, blocking findings, criteria and traceability are mandatory gates.
+- [ ] Submission is frozen; every included Work Block and its baseline/criteria are pinned; every PR/MR maps to exactly one Work Block; multi-Work-Block Submission is explicitly indivisible and all-or-nothing; Acceptance refers to exact repository, base/head/tree SHA and evidence.
+- [ ] Required checks, blocking findings, all open critical findings, criteria and traceability are mandatory gates.
 - [ ] Failed required check and open critical finding are non-waivable.
 - [ ] Silence, merge and deployment are not acceptance.
 - [ ] Revocation and linear supersession rules are explicit.
@@ -59,11 +59,13 @@ Phase 0 is accepted only when all mandatory criteria below have durable evidence
 - [ ] Every phase has deliverables and testable exit criteria.
 - [ ] One paper scenario covers two prompts, failed execution, force push, CI rerun, finding, rejection and re-acceptance.
 - [ ] P0 and P1 findings are closed with evidence; P2 are assigned to their relevant phases.
+- [ ] The JSON Schema validation workflow runs on every PR and passes positive and negative event fixtures with date-time format assertion enabled.
+- [ ] The event catalogue count, schema variant count and event-contract table count match exactly.
 - [ ] Project delivery discipline is not misrepresented as a universal product rule.
 
 ## F. Approval record
 
-- [ ] Product Owner decisions 1–12 are recorded.
+- [ ] Product Owner decisions 1–6 are recorded as approved; decisions 7–12 each have an explicit approved, deferred or rejected outcome recorded before Protocol v1.0 approval. No target recommendation is treated as an approval by default.
 - [ ] Provider/repository configuration and the selected deployment profile are verified by an authorized administrator; a paid plan is not required.
 - [ ] For self-hosted Git, VPS hardening, isolated runner/service credentials, off-host backups and a successful restore test are evidenced.
 - [ ] All P0/P1 remediation has been independently reviewed.

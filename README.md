@@ -24,6 +24,11 @@ Git repositories hold normative documents and structured ledgers. DTAS supports 
 - [Implementation plan](docs/DTAS_IMPLEMENTATION_PLAN.md)
 - [Acceptance criteria](docs/DTAS_ACCEPTANCE_CRITERIA.md)
 - [Review remediation register](docs/reviews/DTAS_AR1_REMEDIATION.md)
+- [Product Owner decision record](docs/DTAS_PO_DECISIONS.md)
+- [Canonical event envelope schema](schemas/event-envelope.schema.json)
+- [Complete event and payload schema](schemas/event.schema.json)
+- [Event authority, transition and idempotency contracts](docs/DTAS_EVENT_CONTRACTS.md)
+- [PR #3 review remediation and paper scenario](docs/DTAS_PR3_REVIEW_REMEDIATION.md)
 
 ## Core principles
 

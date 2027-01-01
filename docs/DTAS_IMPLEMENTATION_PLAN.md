@@ -6,13 +6,13 @@
 
 Deliverables:
 - approved provider/deployment profile: managed GitHub or self-hosted Git service on VPS; for GitHub, Free with compensating controls is permitted and paid rulesets are optional; for self-hosting, VPS hardening, off-host backup and restore evidence are required;
-- canonical event envelope, event catalogue, JSON Schemas, JCS/SHA-256 and projection versioning;
+- canonical event envelope and strict payload JSON Schema for every event type, event authority/transition/idempotency contracts, JCS/SHA-256 and projection versioning;
 - single Ledger writer, pull collector, cursor and reconciliation design;
 - RoleGrant, Assignment and enforceable ACL;
 - RequirementBaseline, Submission, Integration and EvidenceBundle;
 - complete lifecycle transition tables;
 - acceptance gates, exception/dispute, time, cost, prompt-retention and evidence-retention policies;
-- all P0/P1 review findings closed with evidence;
+- all P0/P1 normative/design findings closed and independently reviewed; external/provider-specific and runtime controls are evidenced before the corresponding deployment or pilot exit, not claimed from documentation alone;
 - one paper end-to-end scenario;
 - recorded Product Owner approval of Protocol v1.0.
 
@@ -26,9 +26,9 @@ Acceptance: concurrent/stale transitions are rejected; source repository cannot 
 
 ## Phase 2 — Thin Work-to-Acceptance vertical slice
 
-Deliverables: RequirementBaseline, WorkBlock, CommitLink, Submission, CI Evidence, ReviewFinding and Acceptance commands; exact SHA/tree verification; required-check policy; no-blocking-finding gate; traceability exception handling; tests and operator documentation.
+Deliverables: RequirementBaseline, WorkBlock, CommitLink, Submission, CI Evidence, ReviewFinding and Acceptance commands; exact SHA/tree verification; required-check policy; no-open-blocking-finding and no-open-critical-finding gates; traceability exception handling; tests and operator documentation.
 
-Acceptance: a Work Block is baselined, assigned, implemented, submitted, checked, reviewed, changed/re-submitted and accepted/rejected against one frozen Submission. No partial acceptance.
+Acceptance: a Work Block is baselined, assigned, implemented, submitted, checked, reviewed, changed/re-submitted and accepted/rejected against one frozen Submission. Every required check is successful for the exact Submission, no open blocking or critical finding remains, and all included Work Blocks in a grouped Submission receive one all-or-nothing decision. No partial acceptance.
 
 ## Phase 3 — Prompt Ledger
 

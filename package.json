@@ -1,0 +1,13 @@
+{
+  "name": "dtas-normative-schema-validation",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:schema": "node tests/schema/validate-events.mjs"
+  },
+  "devDependencies": {
+    "ajv": "8.18.0",
+    "ajv-formats": "3.0.1"
+  },
+  "version": "0.0.0"
+}

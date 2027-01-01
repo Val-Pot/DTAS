@@ -8,19 +8,20 @@ Status key:
 - **IMPLEMENTATION** — requires implementation and tests; not claimed complete by documentation.
 - **POLICY** — requires a durable Product Owner/project policy decision.
 - **EDITORIAL** — corrected in this branch.
+- **SCHEMA-GAP** — one or more event-type payload schemas or their normative transition/authority/idempotency contracts remain incomplete.
 
 ## Product Owner decisions
 
-The following design defaults follow the reviewer's recommendations and are applied as the remediation target. They do not themselves perform external GitHub administration or purchase a plan.
+Decisions 1–6 below were explicitly approved by the Product Owner on 2027-01-01 and are recorded here as a durable repository decision record. The corresponding Project Ledger decision event remains pending until a Project Ledger exists; this document does not claim that an event was written to a Ledger. Decisions 7–12 remain proposed targets, not approved decisions.
 
 | # | Decision | Target decision | Remaining proof/action |
 |---|---|---|---|
-| 1 | Git hosting | Managed GitHub or self-hosted Git service on an owner-controlled VPS are both allowed profiles. GitHub Free is permitted; paid private rulesets are optional. Initial self-hosted candidates are Forgejo/Gitea. | **EXTERNAL/POLICY:** PO/admin selects the provider profile. Self-hosting additionally requires VPS hardening, isolated credentials/runners, off-host backups and restore evidence. |
-| 2 | Freelancer access to Ledger | No direct Ledger access; intake and authorized projections only | Specified in ARCH/ACL; implement and test in Phase 1. |
-| 3 | Ledger topology | One private Ledger per project; separate restricted financial Ledger | Specified; create repositories and permissions during onboarding. |
-| 4 | Acceptance authority | PO accepts; written, scoped, time-bounded delegate allowed; delegate cannot accept own work | Specified in ACL/PROTO; PO must name any delegate in project policy. |
-| 5 | Non-waivable acceptance gates | Failed required check and open critical finding cannot be waived | Specified in PROTO; implement validator and tests in Phase 2/8. |
-| 6 | Multiple WB per PR | One WB per PR; multi-WB only as one indivisible Submission with all-or-nothing decision; no partial acceptance | Specified in PROTO; implement validator in Phase 2. |
+| 1 | Git hosting | **APPROVED 2027-01-01:** managed GitHub or self-hosted Git service on an owner-controlled VPS are both allowed profiles. GitHub Free is permitted; paid private rulesets are optional. Initial self-hosted candidates are Forgejo/Gitea; no product is selected yet. | Provider selection remains a later project/deployment action; self-hosting requires VPS hardening, isolated credentials/runners, off-host backups and restore evidence. |
+| 2 | Freelancer access to Ledger | **APPROVED 2027-01-01:** no direct Ledger access; intake and authorized projections only | Implement and test in Phase 1. |
+| 3 | Ledger topology | **APPROVED 2027-01-01:** one private Ledger per project; separate restricted financial Ledger | Create repositories and permissions during onboarding. |
+| 4 | Acceptance authority | **APPROVED 2027-01-01:** PO accepts; written, scoped, time-bounded delegate allowed; delegate cannot accept own work | Any delegate must be named in project policy with explicit scope and term. |
+| 5 | Non-waivable acceptance gates | **APPROVED 2027-01-01:** failed required check and open critical finding cannot be waived | Implement validator and tests in Phase 2/8. |
+| 6 | Multiple WB per PR | **APPROVED 2027-01-01:** one WB per PR; multi-WB only as one indivisible Submission with all-or-nothing decision; no partial acceptance | Implement validator in Phase 2. |
 | 7 | Human time | Self-reported human effort, approved by someone other than the author; explicit solo exception only | Specified in PROTO; approval workflow in Phase 5. |
 | 8 | Rates and costs | Effective-dated RateCard; project-specific billability; financial data separate | Specified in DM/PROTO; exact billability policy must be set per project before work. |
 | 9 | Prompt retention | Full prompt content retained separately from immutable event metadata, with secret scan, retention and redaction | Specified; exact retention period is project policy and must be set before collection. |
@@ -38,7 +39,7 @@ The following design defaults follow the reviewer's recommendations and are appl
 | AR1-02 | Collector and App credentials only in Ledger/control repository; source repos have no Ledger credentials | SPECIFIED; EXTERNAL + IMPLEMENTATION |
 | AR1-03 | No contributor/agent Ledger access; intake and projections; separate financial Ledger; ACL enforcement layers separated | SPECIFIED; EXTERNAL + IMPLEMENTATION |
 | AR1-04 | Sole writer, immutable event files, branch rules, manual external checkpoint | SPECIFIED; EXTERNAL + IMPLEMENTATION |
-| AR1-05 | Immutable events as sole source; canonical envelope, event catalogue, schemas, JCS/SHA-256, projection versions | SPECIFIED; IMPLEMENTATION |
+| AR1-05 | Immutable events as sole source; canonical envelope, event catalogue, payload schemas, event authority/transition/idempotency contracts, JCS/SHA-256, projection versions | 49 event variants have positive Ajv fixtures; 49 aggregate mappings are parsed and checked against payload fields; GitHub Actions run #81 passed with 9 negative counterexamples and zero npm audit vulnerabilities; writer invariants remain IMPLEMENTATION |
 | AR1-06 | Frozen Submission, repository/base/head/tree SHAs, Integration and tree-match rule | SPECIFIED; IMPLEMENTATION |
 | AR1-07 | Explicit mandatory Acceptance gates, Exception structure and non-waivable failed required check/open critical finding | SPECIFIED; IMPLEMENTATION |
 | AR1-08 | Required check tuple, App/workflow identity, head/tested/base SHA and workflow-definition SHA | SPECIFIED; IMPLEMENTATION |
@@ -91,3 +92,8 @@ The following design defaults follow the reviewer's recommendations and are appl
 This branch closes the **documentation/design pass** for AR1-01…AR1-36. It does not claim operational closure of P0/P1. Before Protocol v1.0 can be approved, the selected provider/deployment profile and its controls/residual risks must be evidenced, the normative changes independently reviewed, and the Phase 0 paper scenario completed. The self-hosted profile also requires tested off-host backup/restore and operator-security evidence. Implementation-level P0/P1 controls must then be implemented and tested in the corresponding phases before Phase 1 is considered complete.
 
 No runtime implementation, production deployment, Organization creation, plan purchase, or Protocol v1.0 approval is performed by this documentation change.
+
+
+## PR #3 review remediation
+
+The subsequent review of PR #3 identified additional gaps beyond the original AR1 register. The remediation is being tracked in `docs/DTAS_PR3_REVIEW_REMEDIATION.md`. These are not counted as newly closed merely because normative text was added: schema validation, negative fixtures and the paper end-to-end scenario must pass before the PR is considered ready.
