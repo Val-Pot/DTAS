@@ -39,7 +39,7 @@ Decisions 1–6 below were explicitly approved by the Product Owner on 2027-01-0
 | AR1-02 | Collector and App credentials only in Ledger/control repository; source repos have no Ledger credentials | SPECIFIED; EXTERNAL + IMPLEMENTATION |
 | AR1-03 | No contributor/agent Ledger access; intake and projections; separate financial Ledger; ACL enforcement layers separated | SPECIFIED; EXTERNAL + IMPLEMENTATION |
 | AR1-04 | Sole writer, immutable event files, branch rules, manual external checkpoint | SPECIFIED; EXTERNAL + IMPLEMENTATION |
-| AR1-05 | Immutable events as sole source; canonical envelope, event catalogue, payload schemas, event authority/transition/idempotency contracts, JCS/SHA-256, projection versions | schema gaps addressed in PR #3 remediation: 49 payload schemas/contracts and automated validation added; execution pending; IMPLEMENTATION (writer tests) |
+| AR1-05 | Immutable events as sole source; canonical envelope, event catalogue, payload schemas, event authority/transition/idempotency contracts, JCS/SHA-256, projection versions | schema gaps addressed in PR #3 remediation: 49 payload schemas/contracts; Ajv positive/negative schema suite passed in GitHub Actions run #11; IMPLEMENTATION (writer tests) |
 | AR1-06 | Frozen Submission, repository/base/head/tree SHAs, Integration and tree-match rule | SPECIFIED; IMPLEMENTATION |
 | AR1-07 | Explicit mandatory Acceptance gates, Exception structure and non-waivable failed required check/open critical finding | SPECIFIED; IMPLEMENTATION |
 | AR1-08 | Required check tuple, App/workflow identity, head/tested/base SHA and workflow-definition SHA | SPECIFIED; IMPLEMENTATION |
