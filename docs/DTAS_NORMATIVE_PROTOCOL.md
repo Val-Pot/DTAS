@@ -82,13 +82,13 @@ This protocol defines the rules for authorizing, recording, tracing, reviewing a
 
 ## 9. Submission and Acceptance
 
-1. A Submission is a frozen snapshot of one or more Work Blocks. For every included Work Block it pins the Work Block aggregate version, RequirementBaseline, stable criterion IDs and criterion results, together with the policy version, repository base/head/tree SHAs, complete commit range, evidence, findings and AI-usage declaration.
+1. A Submission is a frozen snapshot of one or more Work Blocks. For every included Work Block it pins the Work Block aggregate version, RequirementBaseline and stable criterion IDs, together with the policy version, repository base/head/tree SHAs, complete commit range, evidence, findings and AI-usage declaration. Criterion outcomes are recorded only after `submission.review_started` through independent `criterion.assessed` events.
 2. Every PR/MR MUST be scoped to exactly one Work Block. A Submission MAY contain multiple Work Blocks only when it is explicitly marked indivisible and one all-or-nothing decision covers all included Work Blocks. Partial acceptance, selective exclusion or independent acceptance of a member Work Block is prohibited. The complete membership set is frozen before review.
 3. Acceptance MUST refer to a specific Submission. An unstructured list of accepted SHAs is insufficient.
 4. Mandatory acceptance gates:
    - all checks in the non-empty union of PolicyVersion and stricter project/repository required-check tuples succeeded for the exact Submission SHA and exact provider-instance/repository/check/workflow identity; missing or skipped checks fail;
    - no open blocking finding remains, and no open critical finding remains regardless of its blocking flag;
-   - every criterion has pass/fail and evidence; every failed criterion blocks acceptance unless a permitted Exception explicitly applies;
+   - every stable criterion has an independent `criterion.assessed` result and evidence after review starts; every failed criterion blocks acceptance unless a permitted Exception explicitly applies;
    - requirement baseline and policy version are current;
    - every commit in base..head is traced or covered by a valid TraceabilityException;
    - evidence bundle is frozen and its acceptance-critical digests verify.
