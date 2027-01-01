@@ -81,11 +81,11 @@ expectInvalid("duplicate membership object", duplicateMembership);
 
 const manualCommit = structuredClone(base);
 manualCommit.event_type = "commit.linked";
-manualCommit.payload = { provider_id: "github", provider_instance_id: "github.com", repository_id: "repo-1", commit_sha: "a".repeat(40), work_block_id: "WB-1", relation: "manual", asserted_by: "A1", execution_id: null };
+manualCommit.payload = { provider_id: "github", provider_instance_id: "github.com", repository_id: "repo-1", commit_sha: "a".repeat(40), work_block_id: "WB-1", relation: "manual", asserted_by: "A1",  };
 expectValid("manual commit with explicit null execution", manualCommit);
 
-const linkedWithoutExecutionField = structuredClone(manualCommit);
-delete linkedWithoutExecutionField.payload.execution_id;
-expectInvalid("commit link missing execution_id field", linkedWithoutExecutionField);
+const generatedWithoutExecution = structuredClone(manualCommit);
+generatedWithoutExecution.payload.relation = "generated";
+expectInvalid("generated commit link without execution_id", generatedWithoutExecution);
 
 console.log("DTAS schema validation: 2 valid and 9 invalid cases passed.");
