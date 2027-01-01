@@ -1,6 +1,6 @@
 # PR #3 Review Remediation
 
-**Status:** normative and schema remediation in progress; PR #3 must remain unmerged until the automated schema suite and paper scenario pass.
+**Status:** normative/schema changes and automated schema suite are complete; GitHub Actions run #11 passed. Writer-only invariants and the operational paper scenario remain unimplemented/unverified; PR #3 must remain unmerged until the remaining review conditions are satisfied.
 
 This record addresses the independent review findings supplied for PR #3. It distinguishes schema-enforced rules from writer-enforced rules. No runtime writer is claimed to exist.
 
@@ -27,7 +27,7 @@ This record addresses the independent review findings supplied for PR #3. It dis
 - Draft protocol version is pinned to `0.2`; event schema version is pinned to `1.0.0`.
 - SHA fields use 40–64 lowercase hexadecimal characters; timestamps use RFC 3339 date-time and validator format assertion is enabled.
 - Membership objects are unique; writer additionally rejects duplicate Work Block IDs even if non-identical membership objects bypass JSON Schema's object-level uniqueness.
-- Automated schema validation and positive/negative cases are added under `tests/schema` and `.github/workflows/schema-validation.yml`.
+- Automated schema validation and positive/negative cases under `tests/schema` passed in GitHub Actions run #11 (`2 valid and 10 invalid cases`).
 
 ## Paper end-to-end scenario
 
