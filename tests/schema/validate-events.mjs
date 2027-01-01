@@ -70,7 +70,7 @@ expectInvalid("derived human effort", derivedHuman);
 
 const malformedSha = structuredClone(base);
 malformedSha.event_type = "commit.observed";
-malformedSha.payload = { provider_id: "github", provider_instance_id: "github.com", repository_id: "repo-1", commit_sha: "x", author_actor_id: "A1" };
+malformedSha.payload = { provider_id: "github", provider_instance_id: "github.com", repository_id: "repo-1", commit_sha: "x", parent_shas: [], observed_ref: "refs/heads/main" };
 expectInvalid("malformed commit SHA", malformedSha);
 
 const duplicateMembership = structuredClone(base);
@@ -79,4 +79,13 @@ const membership = { work_block_id: "WB-1", work_block_aggregate_version: 1, req
 duplicateMembership.payload = { submission_id: "S1", indivisible: false, policy_version_id: "POLICY-1", ai_usage: "none", repository_snapshots: [{ repository_id: "repo-1", base_sha: "a".repeat(40), head_sha: "b".repeat(40), tree_sha: "c".repeat(40), commit_shas: ["b".repeat(40)], work_block_ids: ["WB-1"] }], criterion_results: [], evidence_bundle_id: "EB-1", work_block_memberships: [membership, structuredClone(membership)] };
 expectInvalid("duplicate membership object", duplicateMembership);
 
-console.log("DTAS schema validation: 1 valid and 8 invalid cases passed.");
+const manualCommit = structuredClone(base);
+manualCommit.event_type = "commit.linked";
+manualCommit.payload = { provider_id: "github", provider_instance_id: "github.com", repository_id: "repo-1", commit_sha: "a".repeat(40), work_block_id: "WB-1", relation: "manual", asserted_by: "A1", execution_id: null };
+expectValid("manual commit with explicit null execution", manualCommit);
+
+const linkedWithoutExecutionField = structuredClone(manualCommit);
+delete linkedWithoutExecutionField.payload.execution_id;
+expectInvalid("commit link missing execution_id field", linkedWithoutExecutionField);
+
+console.log("DTAS schema validation: 2 valid and 9 invalid cases passed.");
