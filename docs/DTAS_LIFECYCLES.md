@@ -23,6 +23,16 @@ Alternative states: `BLOCKED`, `CHANGES_REQUESTED`, `REJECTED`, `CANCELLED`, `CL
 - READY/ASSIGNED/IN_PROGRESS/SUBMITTED/UNDER_REVIEW → REBASELINING: requirement baseline changed; new consent and criteria snapshot required.
 - REJECTED/CANCELLED/CLOSED are terminal for that attempt. A new attempt uses a new Submission or Work Block version; historical state is preserved.
 
+Submission projection states:
+`FROZEN → UNDER_REVIEW → DECISION_PENDING → DECIDED`.
+Alternative terminal state: `WITHDRAWN`, allowed only before an Acceptance decision.
+- FROZEN → UNDER_REVIEW: validator confirms the frozen membership, baseline, criteria, source SHAs and evidence bundle.
+- UNDER_REVIEW → DECISION_PENDING: required review and criterion results are complete; the Acceptance gate evaluator may run.
+- FROZEN/UNDER_REVIEW/DECISION_PENDING → WITHDRAWN: Submission author or Product Owner; reason required; no Acceptance decision exists.
+- DECISION_PENDING → DECIDED: one immutable Acceptance decision event is appended. ACCEPT, REJECT and CHANGES_REQUESTED are decision outcomes, not mutable Submission states.
+- A correction after REJECT or CHANGES_REQUESTED requires a new Submission; the prior Submission and decision remain immutable.
+- Integration is a separate record after ACCEPT and does not mutate the Submission or Acceptance.
+
 A Work Block may participate in multiple Submissions over time. A single Submission may contain multiple Work Blocks only as a frozen, indivisible group with one all-or-nothing decision; membership cannot be changed after freeze. Its current state is a projection from events and the latest valid decision, never a manually edited status.
 
 ## 2. Prompt and PromptExecution
@@ -73,6 +83,6 @@ Every transition event stores aggregate ID/version, from/to, actor, authenticate
 Separation-of-duties defaults:
 - author cannot approve own human time;
 - fixer cannot verify own finding correction;
-- Submission author cannot accept own Submission;
+- Product Owner or delegate cannot accept a Submission containing work they authored or executed;
 - delegate cannot accept work they authored or executed.
 Any solo-project exception is explicit, scoped and visibly lower assurance. AI review is advisory and cannot replace mandatory human review.
