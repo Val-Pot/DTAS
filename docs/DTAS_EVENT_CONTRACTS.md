@@ -164,7 +164,8 @@ The writer MUST derive and verify the envelope aggregate identity using this com
 | `prompt.created`, `prompt.content_redacted` | `prompt` | `payload.prompt_id` |
 | `prompt.execution_started`, `prompt.execution_finished` | `prompt_execution` | `payload.execution_id` |
 | `activity.recorded`, `activity.approved`, `activity.rejected`, `activity.disputed`, `activity.adjusted` | `activity` | `payload.activity_id` |
-| `commit.observed`, `commit.linked`, `commit.relation_recorded` | `commit` | `provider_instance_id:repository_id:commit_sha` (relation event uses source commit SHA) |
+| `commit.observed`, `commit.linked` | `commit` | `provider_instance_id:repository_id:commit_sha` |
+| `commit.relation_recorded` | `commit` | `provider_instance_id:repository_id:source_commit_sha` |
 | `traceability.exception_recorded` | `traceability_exception` | `payload.exception_id` |
 | `pull_request.observed` | `pull_request` | `provider_instance_id:repository_id:pull_request_id` |
 | `submission.frozen`, `submission.review_started`, `submission.withdrawn` | `submission` | `payload.submission_id` |
