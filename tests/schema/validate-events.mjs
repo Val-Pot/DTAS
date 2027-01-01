@@ -51,6 +51,7 @@ function sample(s, depth = 0) {
   if (s.type === "object" || s.properties) {
     const out = {};
     for (const [key, child] of Object.entries(s.properties || {})) out[key] = sample(child, depth + 1);
+    while (Object.keys(out).length < (s.minProperties || 0)) out["sample_property_" + Object.keys(out).length] = "sample";
     return out;
   }
   if (s.type === "array") return Array.from({ length: s.minItems || 0 }, () => sample(s.items || {}, depth + 1));
