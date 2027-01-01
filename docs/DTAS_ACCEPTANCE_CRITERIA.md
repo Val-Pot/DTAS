@@ -9,8 +9,8 @@ Phase 0 is accepted only when all mandatory criteria below have durable evidence
 - [ ] Contributor/agent intake and authorized projections are documented.
 - [ ] Ledger-side pull collector, schedule/manual dispatch, cursor and reconciliation are specified.
 - [ ] No source-side workflow has Ledger credentials or write permission.
-- [ ] Deployment profile is recorded and its GitHub capabilities/limits are verified by an administrator.
-- [ ] Sole-writer permissions and application-level mutation/deletion rejection are evidenced.
+- [ ] Provider/deployment profile is recorded and its repository, identity, review, CI, API and automation capabilities/limits are verified by an administrator.
+- [ ] Sole-writer permissions and application-level mutation/deletion rejection are evidenced for the selected provider.
 - [ ] If private-repository rulesets are unavailable, compensating controls and administrator-rewrite residual risk are explicitly documented; if available, configured rulesets are evidenced.
 - [ ] External Ledger-head checkpoint and export/restore procedure are defined.
 
@@ -44,9 +44,9 @@ Phase 0 is accepted only when all mandatory criteria below have durable evidence
 ## D. Security and integrity
 
 - [ ] Contributors and AI agents have no direct Ledger access.
-- [ ] Sole writer and App permission boundary are defined.
+- [ ] Sole writer and provider-specific App/service-account permission boundary are defined.
 - [ ] Source repositories contain no Ledger credentials.
-- [ ] Privileged workflows are SHA-pinned and do not execute untrusted PR code with secrets.
+- [ ] Privileged workflows/tasks are pinned to immutable versions or digests where supported and do not execute untrusted PR code with secrets.
 - [ ] Prompt payload secret scan, separate storage, retention and redaction are defined.
 - [ ] Writer/validator reject event-file mutation/deletion. Where private-repository rulesets are available, branch rules enforce this too; otherwise the administrator-rewrite limitation is disclosed and independently checkpointed.
 - [ ] Manual external checkpoint after every acceptance is defined.
@@ -64,7 +64,8 @@ Phase 0 is accepted only when all mandatory criteria below have durable evidence
 ## F. Approval record
 
 - [ ] Product Owner decisions 1–12 are recorded.
-- [ ] Organization/repository configuration and the selected deployment profile are verified by an authorized administrator; a paid plan is not required.
+- [ ] Provider/repository configuration and the selected deployment profile are verified by an authorized administrator; a paid plan is not required.
+- [ ] For self-hosted Git, VPS hardening, isolated runner/service credentials, off-host backups and a successful restore test are evidenced.
 - [ ] All P0/P1 remediation has been independently reviewed.
 - [ ] Product Owner approves exact protocol digest as v1.0.
 - [ ] Approval event is recorded in the Project Ledger and externally checkpointed.
