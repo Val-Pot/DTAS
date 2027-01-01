@@ -13,6 +13,7 @@ Every event MUST conform to the following envelope (additional fields are forbid
 ```json
 {
   "event_id": "01941f3a-7b2c-7a11-9c22-123456789abc",
+  "idempotency_key": "project:PROJECT-001:register",
   "event_type": "work_block.created",
   "event_schema_version": "1.0.0",
   "protocol_version": "0.2",
@@ -27,7 +28,7 @@ Every event MUST conform to the following envelope (additional fields are forbid
   "submitted_by": "ACTOR-001",
   "provenance": "observed",
   "assurance_level": "provider_authenticated",
-  "source": {"system": "github", "repository_id": "123456", "object_id": "98765", "revision": "sha"},
+  "source": {"system": "github", "provider_instance_id": "github.com", "repository_id": "123456", "object_id": "98765", "revision": "sha"},
   "related_event_ids": [],
   "corrects_event_id": null,
   "supersedes_event_id": null,
@@ -51,11 +52,11 @@ Event types are stable versioned identifiers; domain prefixes are used where app
 - traceability: `commit.observed`, `commit.linked`, `commit.relation_recorded`, `traceability.exception_recorded`;
 - submission/PR/evidence/policy: `pull_request.observed`, `submission.frozen`, `submission.review_started`, `submission.integrated`, `submission.withdrawn`, `evidence_bundle.created`, `policy_version.created`;
 - CI: `ci.attempt_observed`, `ci.evidence_captured`;
-- review: `finding.opened`, `finding.assigned`, `finding.transitioned`, `finding.dispositioned`, `submission.review_started`, `criterion.assessed`;
+- review: `finding.opened`, `finding.assigned`, `finding.transitioned`, `finding.dispositioned`, `criterion.assessed`;
 - acceptance: `acceptance.decided`, `acceptance.revoked`, `acceptance.superseded`;
 - controls: `ingestion.cursor_advanced`, `ingestion.gap_detected`, `exception.recorded`, `dispute.opened`, `dispute.decided`, `checkpoint.exported`.
 
-The canonical catalogue contains 49 event types. The canonical envelope structure is defined in `schemas/event-envelope.schema.json`; the combined `schemas/event.schema.json` validates the envelope plus a strict payload schema for each of the 43 initial event types. `docs/DTAS_EVENT_CONTRACTS.md` defines each event's allowed transition/precondition, authorized actor, deterministic idempotency key and the cursor protocol. The JSON Schema alone does not establish actor authority or lifecycle validity; the writer MUST enforce both contracts. Unknown event types are rejected, not ignored. Schema and projection rules are versioned.
+The canonical catalogue contains 49 event types. The canonical envelope structure is defined in `schemas/event-envelope.schema.json`; the combined `schemas/event.schema.json` validates the envelope plus a strict payload schema for each of the 49 initial event types. `docs/DTAS_EVENT_CONTRACTS.md` defines each event's allowed transition/precondition, authorized actor, deterministic idempotency key and the cursor protocol. The JSON Schema alone does not establish actor authority or lifecycle validity; the writer MUST enforce both contracts. Unknown event types are rejected, not ignored. Schema and projection rules are versioned.
 
 ## 4. Entities
 
