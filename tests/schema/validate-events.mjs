@@ -43,8 +43,9 @@ function sample(s, depth = 0) {
   if (s.enum) return structuredClone(s.enum[0]);
   if (s.allOf) {
     const out = {};
-    for (const part of s.allOf) { if (part.if || part.then || part.else) continue; Object.assign(out, sample(part, depth + 1)); }
-    return out;
+    let merged = false;
+    for (const part of s.allOf) { if (part.if || part.then || part.else) continue; Object.assign(out, sample(part, depth + 1)); merged = true; }
+    if (merged) return out;
   }
   if (s.oneOf) return sample(s.oneOf[0], depth + 1);
   if (s.anyOf) return sample(s.anyOf[0], depth + 1);
