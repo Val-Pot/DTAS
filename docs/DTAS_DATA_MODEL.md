@@ -128,7 +128,7 @@ Acceptance is an immutable one-time decision. Revocation and supersession are se
 `Exception(exception_id, type, subject_ref, violation, risk, authorized_by, expires_at?, follow_up_work_block_id?, effect)`.
 `TraceabilityException(exception_id, repository_id, commit_sha, disposition, owner_actor_id, due_at, decision_event_id)`.
 `Dispute(dispute_id, subject_ref, claimant, claim, evidence_refs[], status, reviewer, decision, decided_at)`.
-`IngestionCursor(source_repository_id, stream, cursor_value, last_reconciled_at, version)`; `Gap(gap_id, source_ref, reason, detected_at, resolution_event_id?)`.
+`IngestionCursor(provider_id, provider_instance_id, immutable_repository_id, stream, cursor_value, last_reconciled_at, version, source_revision?)`; `Gap(gap_id, provider_id, provider_instance_id, immutable_repository_id, stream, affected_range, reason, detected_at, resolution_event_id?)`. Cursor and Gap identities are provider-qualified; repository owner/name and URL are not identity keys.
 
 ### PolicyVersion
 `PolicyVersion(policy_version_id, policy_digest, effective_at, approved_by, approval_event_id, supersedes_policy_version_id?)`.
