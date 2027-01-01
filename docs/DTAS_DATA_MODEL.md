@@ -23,7 +23,7 @@ Every event MUST conform to the following envelope (additional fields are forbid
   "occurred_at": "2027-01-01T09:00:00Z",
   "recorded_at": "2027-01-01T09:00:02Z",
   "claimed_actor_id": "ACTOR-001",
-  "authenticated_principal": {"provider": "github", "kind": "user", "id": "12345"},
+  "authenticated_principal": {"provider": "github", "provider_instance_id": "github.com", "kind": "user", "id": "12345"},
   "submitted_by": "ACTOR-001",
   "provenance": "observed",
   "assurance_level": "provider_authenticated",
@@ -55,7 +55,7 @@ Event types are namespaced and versioned. The initial catalogue includes:
 - acceptance: `acceptance.decided`, `acceptance.revoked`, `acceptance.superseded`;
 - controls: `ingestion.cursor_advanced`, `ingestion.gap_detected`, `exception.recorded`, `dispute.opened`, `dispute.decided`, `checkpoint.exported`.
 
-The canonical envelope structure is defined in `schemas/event-envelope.schema.json`. Each event type MUST additionally have its own versioned payload JSON Schema with required payload fields, allowed transitions, actor authority and idempotency-key rules. The envelope schema alone does not validate event-specific payloads. Unknown event types are rejected, not ignored. Schema and projection rules are versioned.
+The canonical envelope structure is defined in `schemas/event-envelope.schema.json`; the combined `schemas/event.schema.json` validates the envelope plus a strict payload schema for each of the 43 initial event types. `docs/DTAS_EVENT_CONTRACTS.md` defines each event's allowed transition/precondition, authorized actor, deterministic idempotency key and the cursor protocol. The JSON Schema alone does not establish actor authority or lifecycle validity; the writer MUST enforce both contracts. Unknown event types are rejected, not ignored. Schema and projection rules are versioned.
 
 ## 4. Entities
 
@@ -137,7 +137,8 @@ A Submission and Acceptance retain the exact policy version used. Old events are
 
 - Project 1:N RepositoryLink, WorkBlock, Actor and PolicyVersion.
 - RequirementBaseline N:M Requirement and RequirementCriterion; WorkBlock N:M requirements/criteria.
-- WorkBlock 1:N Submission, Prompt, ActivityEntry, ReviewFinding and Acceptance.
+- WorkBlock N:M Submission through immutable SubmissionWorkBlock membership records; a Work Block may participate in multiple Submissions over time, while each Submission freezes its complete Work Block membership set.
+- WorkBlock 1:N Prompt, ActivityEntry and ReviewFinding.
 - Prompt 1:N PromptExecution; PromptExecution N:M CommitLink.
 - Commit N:M WorkBlock and PromptExecution through CommitLink.
 - Submission 1:N repository snapshots, CIEvidence, findings, criterion results and EvidenceBundle.
