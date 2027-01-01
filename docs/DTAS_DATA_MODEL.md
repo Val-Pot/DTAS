@@ -156,3 +156,15 @@ Prompt bodies are stored separately from immutable event metadata in a removable
 ## 8. Projections and metrics
 
 All metrics are deterministic projections with a versioned formula, numerator, denominator, data-coverage statement and N:M allocation rule. Missing data is unknown, never zero. Activity-to-Submission and Activity-to-Finding links support rework cost attribution. Metrics never replace source events or evidence.
+
+
+## 9. Imported source snapshots and metric definitions
+
+### SourceSnapshot
+`SourceSnapshot(snapshot_id, provider, repository_id, object_type, object_id, source_revision, captured_at, content_ref, content_digest, visibility_class, source_url)` stores a bounded snapshot of imported Issue/PR/review-comment text when the source may later be edited or deleted. Snapshot payload follows the same classification, secret-scan, retention and redaction rules as prompt payloads. GitHub Issue and Project V2 changes are projections/hints only; a snapshot does not make them normative state.
+
+### MetricDefinition
+`MetricDefinition(metric_id, version, formula, numerator_definition, denominator_definition, scope, allocation_rule, coverage_rule, unknown_rule, effective_from, approved_by, policy_version_id)` defines a reproducible metric. A MetricResult references metric_id/version, event-set head SHA, projection version, calculated value, numerator, denominator, coverage and unknown count. No metric is authoritative without a pinned definition and coverage disclosure.
+
+### Exported source refs
+A Submission retains a durable reference bundle for all source SHAs in its base..head range, including commit objects and required relation metadata. If source refs may become unreachable after force-push, the bundle is exported as a Git bundle or equivalent immutable archive, with SHA-256 manifest stored in the EvidenceBundle. The bundle preserves bytes/identity, not an assertion that the original source repository remains trustworthy.
