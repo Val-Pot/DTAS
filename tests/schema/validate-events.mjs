@@ -85,7 +85,7 @@ for (const variant of variants) {
   }
   if (event.event_type === "finding.dispositioned") {
     event.payload.disposition = "NOT_A_BUG";
-    event.payload.product_owner_approval = null;
+    event.payload.product_owner_approval = { actor_id: "PO1", approved_at: "2027-01-01T09:00:00Z" };
   }
   if (event.event_type === "submission.frozen") event.payload.indivisible = false;
   expectValid("valid " + event.event_type, event);
@@ -160,8 +160,16 @@ const dispositionMissingEvidence = structuredClone(base);
 dispositionMissingEvidence.event_type = "finding.dispositioned";
 dispositionMissingEvidence.payload = { finding_id:"F1", disposition:"OBSOLETE", reason:"obsolete", reviewer_approval:{actor_id:"R1",approved_at:"2027-01-01T09:00:00Z"}, policy_version_id:"POLICY-1", product_owner_approval:null };
 expectInvalid("finding disposition without evidence", dispositionMissingEvidence);
+const dispositionMissingSecondApprovalField = structuredClone(base);
+dispositionMissingSecondApprovalField.event_type = "finding.dispositioned";
+dispositionMissingSecondApprovalField.payload = { finding_id:"F1", disposition:"OBSOLETE", reason:"obsolete", reviewer_approval:{actor_id:"R1",approved_at:"2027-01-01T09:00:00Z"}, evidence_refs:["evidence://1"], policy_version_id:"POLICY-1" };
+expectInvalid("finding disposition without Product Owner approval field", dispositionMissingSecondApprovalField);
+const legacyChecksTuple = structuredClone(base);
+legacyChecksTuple.event_type = "policy_version.created";
+legacyChecksTuple.payload = { policy_version_id:"POLICY-2", version:"2", content_digest:"a".repeat(64), effective_at:"2027-01-01T09:00:00Z", required_checks:[{provider_id:"github",provider_instance_id:"github.com",repository_id:"repo-1",check_name:"ci",workflow_identity:"ci.yml"}] };
+expectInvalid("legacy check_name/workflow_identity tuple", legacyChecksTuple);
 const dispositionWithCallerSeverity = structuredClone(base);
 dispositionWithCallerSeverity.event_type = "finding.dispositioned";
 dispositionWithCallerSeverity.payload = { finding_id:"F1", disposition:"ACCEPTED_RISK", reason:"risk", reviewer_approval:{actor_id:"R1",approved_at:"2027-01-01T09:00:00Z"}, evidence_refs:["evidence://1"], policy_version_id:"POLICY-1", product_owner_approval:null, severity:"low" };
 expectInvalid("disposition cannot supply severity", dispositionWithCallerSeverity);
-console.log("DTAS schema validation: 49 valid event fixtures, 49 aggregate mappings, and 7 negative counterexamples passed.");
+console.log("DTAS schema validation: 49 valid event fixtures, 49 aggregate mappings, and 9 negative counterexamples passed.");
