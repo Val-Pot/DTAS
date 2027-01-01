@@ -72,7 +72,7 @@ The complete structural and payload JSON Schema is `schemas/event.schema.json`; 
 
 ## 3. Acceptance gate evaluation
 
-The writer MUST evaluate all gates against the exact frozen Submission in one serialized decision operation. Required checks are the union of the immutable PolicyVersion required-check set and any stricter project/repository baseline; this set MUST be non-empty. Each required check tuple is `{provider_id, provider_instance_id, repository_id, check_name, workflow_identity}`. A successful result must match every tuple member and the exact tested/head/base SHA semantics. Missing, skipped, cancelled, neutral, timed-out or stale results do not pass.
+The writer MUST evaluate all gates against the exact frozen Submission in one serialized decision operation. Required checks are the union of the immutable PolicyVersion required-check set and any stricter project/repository baseline; this set MUST be non-empty. Each required check tuple is `{provider_id, provider_instance_id, repository_id, workflow_path, runner_or_app_identity, job_name}`; PolicyVersion and `ci.attempt_observed` use these exact same fields. A successful result must match every tuple member and the exact tested/head/base SHA semantics. Missing, skipped, cancelled, neutral, timed-out or stale results do not pass.
 
 The writer MUST evaluate:
 
