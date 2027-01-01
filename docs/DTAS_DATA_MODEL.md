@@ -143,7 +143,7 @@ A Submission and Acceptance retain the exact policy version used. Old events are
 - WorkBlock 1:N Prompt, ActivityEntry and ReviewFinding.
 - Prompt 1:N PromptExecution; PromptExecution N:M CommitLink.
 - Commit N:M WorkBlock and PromptExecution through CommitLink.
-- Submission 1:N repository snapshots, CIEvidence, findings, criterion results and EvidenceBundle.
+- Submission 1:N repository snapshots, CIEvidence, findings, CriterionAssessment projections and EvidenceBundle. CriterionAssessment records are sourced from independent `criterion.assessed` events after review starts.
 - ActivityEntry may reference one Submission and one Finding.
 - CostRecord may reference WorkBlock, Submission and Finding.
 - ReviewFinding 1:N correction CommitLinks; verifier and fixer are distinct identities.
