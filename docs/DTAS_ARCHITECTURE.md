@@ -26,7 +26,7 @@ Freelancers and AI agents do not receive direct Ledger access. They submit struc
 Source repositories contain product code and provider-native development work. They never contain Ledger credentials or secrets that can write to a Ledger. Source-side workflows cannot write to a Project Ledger. Collector credentials exist only in the protected Ledger/control environment, never in source repositories.
 
 ### 2.4 Collector and writer
-The collector runs in the Ledger control boundary:
+The collector runs only inside the Ledger/control trust boundary. Its deployment, workflow definition, dispatch permissions and credentials are controlled by Ledger administrators, not by source-repository contributors or source-repository maintainers. A source-side event may wake a poller only through a non-authoritative signal; it cannot select executable code, credentials, source ranges or Ledger write destinations.
 - scheduled polling and manual dispatch are the normative v1.0 ingestion mechanisms;
 - it reads allowlisted source repositories through a provider-specific read-only integration credential;
 - it validates source identities and event data;
