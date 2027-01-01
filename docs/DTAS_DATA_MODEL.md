@@ -62,11 +62,11 @@ Each event type MUST have a JSON Schema with required payload fields, allowed tr
 ### Project and repository
 `Project(project_id, name, ledger_repository_id, owner_actor_id, status, policy_version_id, timezone)`.
 `RepositoryLink(project_id, provider_id, provider_instance_id, immutable_repository_id, provider_node_id?, role, valid_from_event_id, valid_to_event_id?)`.
-GitHub numeric repository ID and node ID are canonical; owner/name and URL are mutable labels.
+Provider ID, provider-instance ID and immutable repository ID are canonical; provider node ID is retained when available. Owner/name and URL are mutable labels.
 
 ### Actor, RoleGrant and Assignment
 `Actor(actor_id, kind, display_name, provider_identity_refs[], display_name_snapshot?, agent_role?, active)`. Provider identity refs contain provider_id, provider_instance_id and immutable principal ID; logins/usernames are display snapshots.
-A human GitHub user ID is immutable identity; login is a display snapshot. An AI agent is a distinct actor. Model/provider/version is recorded per PromptExecution, not as mutable identity.
+A human's immutable provider-qualified principal ID is identity; login/username is a display snapshot. An AI agent is a distinct actor. Model/provider/version is recorded per PromptExecution, not as mutable identity.
 `RoleGrant(grant_id, actor_id, role, scope_type, scope_id, granted_by, valid_from, valid_until?, revoked_at?, authority_event_id)`.
 `Assignment(assignment_id, work_block_id, actor_id, role, assigned_by, valid_from, valid_until?, status)`.
 Authority is checked against the grant active at event time.
@@ -89,7 +89,7 @@ Outcomes: `success`, `partial`, `failed`, `refused`, `timed_out`, `unknown`. Fai
 ### Activity and cost
 `ActivityEntry(activity_id, actor_id, work_block_id, submission_id?, finding_id?, measure, basis, started_at?, ended_at?, duration_seconds, approval_status, approved_by?, source_event_id)`.
 Measure: `human_effort`, `agent_runtime`, `machine_runtime`, `waiting`, `elapsed`. Basis: `self_reported`, `measured`, `derived`. Approval is separate: `pending`, `approved`, `rejected`, `disputed`, `adjusted`.
-Derived GitHub intervals never create human_effort. If interval and duration are both present, duration_seconds is authoritative and the interval is contextual; mismatch is a validation warning. Overlapping human_effort entries for the same actor are rejected unless an approved exception explains the overlap. Adjustments reference and replace or reverse the original entry.
+Provider-derived intervals never create human_effort. If interval and duration are both present, duration_seconds is authoritative and the interval is contextual; mismatch is a validation warning. Overlapping human_effort entries for the same actor are rejected unless an approved exception explains the overlap. Adjustments reference and replace or reverse the original entry.
 
 `RateCard(rate_id, actor_or_role, measure, amount, currency, valid_from, valid_until?, approved_by, policy_version_id)`.
 `CostRecord(cost_id, work_block_id, submission_id?, finding_id?, cost_type, amount, currency, rate_id?, source_ref, incurred_at, payment_status)`.
@@ -118,7 +118,7 @@ Required-check policy key is (provider_id, provider_instance_id, repository_id, 
 
 ### Review Finding and Acceptance
 `ReviewFinding(finding_id, work_block_id, submission_id?, pr_ref, review_ref, author_actor_id, assignee_actor_id?, severity, blocking, status, disposition?, opened_at)`.
-Disposition includes reason, approver, expiry and policy version. Verifier must differ from fixer, except the explicit solo-project policy. GitHub thread resolution alone does not change finding status.
+Disposition includes reason, approver, expiry and policy version. Verifier must differ from fixer, except the explicit solo-project policy. Provider review-thread resolution alone does not change finding status.
 `Acceptance(acceptance_id, submission_id, decision, decision_maker_id, authority_grant_id?, policy_version_id, decided_at, rationale, exception_ids[], supersedes_acceptance_id?)`.
 Acceptance is an immutable one-time decision. Revocation and supersession are separate events.
 
@@ -161,7 +161,7 @@ All metrics are deterministic projections with a versioned formula, numerator, d
 ## 9. Imported source snapshots and metric definitions
 
 ### SourceSnapshot
-`SourceSnapshot(snapshot_id, provider, repository_id, object_type, object_id, source_revision, captured_at, content_ref, content_digest, visibility_class, source_url)` stores a bounded snapshot of imported Issue/PR/review-comment text when the source may later be edited or deleted. Snapshot payload follows the same classification, secret-scan, retention and redaction rules as prompt payloads. GitHub Issue and Project V2 changes are projections/hints only; a snapshot does not make them normative state.
+`SourceSnapshot(snapshot_id, provider, repository_id, object_type, object_id, source_revision, captured_at, content_ref, content_digest, visibility_class, source_url)` stores a bounded snapshot of imported Issue/PR/review-comment text when the source may later be edited or deleted. Snapshot payload follows the same classification, secret-scan, retention and redaction rules as prompt payloads. Provider issue/project changes are projections/hints only; a snapshot does not make them normative state.
 
 ### MetricDefinition
 `MetricDefinition(metric_id, version, formula, numerator_definition, denominator_definition, scope, allocation_rule, coverage_rule, unknown_rule, effective_from, approved_by, policy_version_id)` defines a reproducible metric. A MetricResult references metric_id/version, event-set head SHA, projection version, calculated value, numerator, denominator, coverage and unknown count. No metric is authoritative without a pinned definition and coverage disclosure.
