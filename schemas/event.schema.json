@@ -1799,11 +1799,11 @@
         },
         "relation": {
           "enum": [
-            "rebase",
-            "squash",
-            "cherry_pick",
-            "revert",
-            "merge"
+            "rebased_to",
+            "squashed_into",
+            "cherry_picked_from",
+            "reverted_by",
+            "merged_into"
           ]
         },
         "asserted_by": {
