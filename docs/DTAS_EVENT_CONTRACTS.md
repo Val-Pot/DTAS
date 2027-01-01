@@ -27,8 +27,8 @@ The complete structural and payload JSON Schema is `schemas/event.schema.json`; 
 | `role_revoked` | Active grant → revoked; reason required. | Product Owner or authorized grant administrator | grant ID + revoke operation |
 | `assignment.created` | No active equivalent assignment → active assignment. | Product Owner / authorized lead | assignment ID |
 | `assignment.changed` | Active assignment → new scoped version; cannot expand beyond grantor authority. | Product Owner / authorized lead | assignment ID + assignment version |
-| `requirement.baseline_approved` | Draft baseline → approved immutable baseline; source commit and digest required. | Product Owner / delegated requirement approver | baseline ID + content digest |
-| `requirement.changed` | Current baseline → successor baseline; affected Work Blocks require re-baselining. | Product Owner / delegated requirement approver | new baseline ID |
+| `requirement.baseline_approved` | Draft baseline → approved immutable baseline; payload carries `requirement_id` for aggregate identity and `baseline_id` for immutable version identity; source commit and digest required. | Product Owner / delegated requirement approver | requirement ID + baseline ID + content digest |
+| `requirement.changed` | Current baseline → successor baseline; payload carries `requirement_id`; affected Work Blocks require re-baselining. | Product Owner / delegated requirement approver | requirement ID + new baseline ID |
 | `work_block.created` | Work Block absent → DRAFT; approved baseline and stable criteria required. | Product Owner / authorized lead | Work Block ID |
 | `work_block.transitioned` | Only transitions listed in DTAS_LIFECYCLES; state and expected version must match. | Role authorized for the specific transition | Work Block ID + aggregate version |
 | `work_block.cancelled` | Non-terminal Work Block → CANCELLED; reason required. | Product Owner / scoped delegate | Work Block ID + cancel operation |
@@ -47,19 +47,19 @@ The complete structural and payload JSON Schema is `schemas/event.schema.json`; 
 | `traceability.exception_recorded` | Unlinked commit → owned exception with due date and disposition. | Product Owner / authorized lead | exception ID |
 | `submission.frozen` | Eligible Work Block(s) → immutable Submission; unique membership pins aggregate version, baseline and criteria. No criterion outcome is supplied by the submitter; `criterion_results` MUST be empty/absent. PR/MR scope is validated against observed PR metadata. | Assigned submitter; validator enforces completeness | submission ID |
 | `submission.integrated` | Accepted Submission → separately recorded integration; integrated tree must match accepted tree. | Ledger collector / authorized verifier | Submission ID + provider instance + repository ID + integrated SHA |
-| `actor.registered` | Register an immutable provider-qualified actor identity. This is the only event allowed before actor/RoleGrant resolution during bootstrap. | Authenticated project bootstrap principal; bootstrap authorization is recorded out-of-band and pinned to the project registration. | provider instance + provider subject ID |
+| `actor.registered` | Register an immutable provider-qualified actor identity. Initial owner registration is the only Actor registration during bootstrap; after the initial owner RoleGrant is durable, additional Actors may be registered by an active Product Owner or project administrator with `actor.register` authority. | Bootstrap principal for initial owner; thereafter Product Owner / project administrator with scoped `actor.register` authority. | provider instance + provider subject ID |
 | `pull_request.observed` | Observe immutable PR/MR identity and bind it to exactly one Work Block; duplicate or multi-WB mapping is rejected. | Ledger collector | provider instance + repository ID + PR ID + source revision |
 | `evidence_bundle.created` | Freeze a non-empty set of evidence refs/digests for a Submission; later changes require a new bundle. | Ledger evidence service / authorized verifier | EvidenceBundle ID + digest |
 | `policy_version.created` | Create immutable policy with at least one required CI check tuple; empty required-check set is invalid. | Product Owner | PolicyVersion ID + content digest |
 | `submission.review_started` | FROZEN → UNDER_REVIEW after frozen membership and EvidenceBundle validation. | Independent authorized reviewer / validator | Submission ID + review-start sequence |
 | `criterion.assessed` | Record one criterion result after review starts; assessor must not be author or executor of the assessed work. | Independent authorized reviewer | Submission ID + Work Block ID + criterion ID + assessment sequence |
 | `submission.withdrawn` | Frozen but undecided Submission → withdrawn; reason required; no prior evidence is erased. | Submission author or Product Owner | Submission ID + withdraw operation |
-| `ci.attempt_observed` | New provider CI attempt → observed; exact check tuple, attempt and SHAs retained. | Ledger collector | provider instance + repository ID + run ID + attempt + job identity |
+| `ci.attempt_observed` | New provider CI attempt → observed; exact tuple `(provider_id, provider_instance_id, repository_id, workflow_path, runner_or_app_identity, job_name)`, attempt and SHAs retained. The tuple must match the PolicyVersion tuple field-for-field. | Ledger collector | provider instance + repository ID + run ID + attempt + workflow path + runner/app identity + job name |
 | `ci.evidence_captured` | Observed CI attempt → evidence captured with digest; capture is immutable. | Ledger collector / evidence service | evidence ID + digest |
 | `finding.opened` | Finding absent → OPEN; severity, blocking, affected Work Block/Submission and description required. | Authorized reviewer / Product Owner | finding ID |
 | `finding.assigned` | Open finding → assigned/reassigned; assignee must have scoped access. | Product Owner / authorized review lead | finding ID + assignment version |
 | `finding.transitioned` | Only transitions listed in DTAS_LIFECYCLES; fixer cannot self-verify correction. | Assignee for work transitions; independent authorized verifier for VERIFIED; PO/reviewer for REOPENED | finding ID + aggregate version |
-| `finding.dispositioned` | Open finding → permitted disposition. `ACCEPTED_RISK` is prohibited for Critical. `NOT_A_BUG`/`DUPLICATE` require an independent reviewer who did not author the finding or execute the affected work; Critical requires a second independent approver and evidence. | Product Owner or scoped independent reviewer; Critical disposition requires PO approval and cannot be ACCEPTED_RISK | finding ID + disposition version |
+| `finding.dispositioned` | Severity is resolved from immutable `finding.opened`; the disposition payload cannot supply or downgrade severity. Every disposition requires independent reviewer approval and non-empty evidence. `ACCEPTED_RISK` is prohibited for Critical. Any Critical disposition, including `OBSOLETE`, requires separate Product Owner approval; reviewer and PO actor IDs must differ. A single PO is sufficient because the second approval is by that PO, not by a second PO. | Independent authorized reviewer plus Product Owner for Critical; Product Owner / scoped independent reviewer for non-Critical dispositions | finding ID + disposition version + approval actor IDs |
 | `acceptance.decided` | Frozen, eligible Submission → ACCEPT / REJECT / CHANGES_REQUESTED; all gates checked atomically. | Product Owner or valid scoped delegate, never an author/executor of included work | Submission ID + decision sequence |
 | `acceptance.revoked` | Existing acceptance → revoked; reason and authority required; does not erase original decision. | Product Owner / scoped delegate with revoke authority | Acceptance ID + revoke operation |
 | `acceptance.superseded` | Exactly one successor decision supersedes predecessor; branching successor chains are rejected. | Product Owner / scoped delegate | predecessor Acceptance ID + successor Acceptance ID |
@@ -125,7 +125,7 @@ The bootstrap grant is project-scoped, single-use, time-limited, recorded in the
 
 Every event envelope MUST contain a non-empty `idempotency_key`. The writer stores a unique index over `(project_id, idempotency_key)`; same key/same canonical payload returns the original event, same key/different payload is rejected.
 
-Each event type MUST map to exactly one aggregate type and aggregate ID. This mapping is normative and enforced by the writer, not inferred from caller input. Examples:
+Each event type MUST map to exactly one aggregate type and aggregate ID. This mapping is normative and enforced by the writer, not inferred from caller input. The schema test parses the exhaustive table and verifies exact event coverage and that every referenced payload field exists in the event-specific schema. Examples:
 
 - project lifecycle → `project / project_id`;
 - Actor registration → `actor / payload.actor_id`;
@@ -145,7 +145,7 @@ The writer rejects an event whose envelope aggregate identity does not match thi
 
 ### 6.3 Provider-qualified commit identity
 
-Every commit event MUST identify `provider_id`, `provider_instance_id`, and immutable `repository_id`. Commit identity is the tuple `(provider_id, provider_instance_id, repository_id, commit_sha)`. Commit relation vocabulary is exactly `rebased_to`, `squashed_into`, `cherry_picked_from`, `reverted_by`, `merged_into`; legacy aliases are rejected.
+Every commit event MUST identify `provider_id`, `provider_instance_id`, and immutable `repository_id`. `traceability.exception_recorded` also carries provider ID and provider-instance ID so repository identity is unambiguous. Commit identity is the tuple `(provider_id, provider_instance_id, repository_id, commit_sha)`. Commit relation vocabulary is exactly `rebased_to`, `squashed_into`, `cherry_picked_from`, `reverted_by`, `merged_into`; legacy aliases are rejected.
 
 
 
