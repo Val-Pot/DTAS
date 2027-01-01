@@ -2180,7 +2180,9 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "source_repository_id",
+        "provider_id",
+        "provider_instance_id",
+        "immutable_repository_id",
         "stream",
         "previous_cursor",
         "new_cursor",
@@ -2189,9 +2191,6 @@
         "recorded_count"
       ],
       "properties": {
-        "source_repository_id": {
-          "type": "string"
-        },
         "stream": {
           "type": "string"
         },
@@ -2214,6 +2213,18 @@
         "recorded_count": {
           "type": "integer",
           "minimum": 0
+        },
+        "provider_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provider_instance_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "immutable_repository_id": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: ingestion.cursor_advanced."
@@ -2222,8 +2233,10 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "provider_id",
+        "provider_instance_id",
+        "immutable_repository_id",
         "gap_id",
-        "source_repository_id",
         "stream",
         "reason",
         "detected_at",
@@ -2231,9 +2244,6 @@
       ],
       "properties": {
         "gap_id": {
-          "type": "string"
-        },
-        "source_repository_id": {
           "type": "string"
         },
         "stream": {
@@ -2248,6 +2258,18 @@
         },
         "affected_range": {
           "type": "object"
+        },
+        "provider_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provider_instance_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "immutable_repository_id": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: ingestion.gap_detected."
