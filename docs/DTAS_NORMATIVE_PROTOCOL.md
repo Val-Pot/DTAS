@@ -64,10 +64,10 @@ This protocol defines the rules for authorizing, recording, tracing, reviewing a
 1. Required check identity is (repository_id, workflow_path, app_id, job_name), not check_name alone.
 2. Each attempt MUST record run ID, attempt, head_sha, tested_sha, base_sha where applicable, workflow_definition_sha, conclusion and capture time.
 3. For pull_request events, tested_sha may be a synthetic merge commit and MUST NOT be confused with head_sha.
-4. A required check passes only when the latest completed attempt for the exact required tuple and applicable SHA has successful conclusion. Failed, cancelled, skipped, timed-out and earlier rerun attempts remain visible.
+4. A required check passes only when the latest completed attempt for the exact required tuple has successful conclusion and is bound to the frozen Submission. For a push event, tested_sha MUST equal head_sha. For a pull_request event, tested_sha may be GitHub's synthetic merge commit only when the recorded head_sha equals the Submission head_sha and base_sha equals the frozen Submission base_sha. Failed, cancelled, skipped, timed-out and earlier rerun attempts remain visible.
 5. A change to workflow definitions in a Submission requires separate review. Privileged reusable workflows SHOULD be pinned by full SHA.
 6. Fork/untrusted PR code MUST NOT execute in a context with Ledger write credentials or other secrets.
-7. Acceptance-critical evidence metadata and reports MUST be captured immediately after completion. Digest is mandatory. Evidence Bundle is frozen with the Submission.
+7. Acceptance-critical evidence metadata and reports MUST be captured immediately after completion. Digest is mandatory. Evidence Bundle is frozen with the Submission. A workflow-definition change in the Submission must be separately reviewed; the workflow_definition_sha is retained for every attempt.
 8. Evidence retention MUST be no shorter than the contractual dispute period. The system distinguishes source verified, snapshot captured and source expired.
 
 ## 8. Review and correction
