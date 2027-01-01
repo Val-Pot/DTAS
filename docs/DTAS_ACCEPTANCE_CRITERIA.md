@@ -9,8 +9,9 @@ Phase 0 is accepted only when all mandatory criteria below have durable evidence
 - [ ] Contributor/agent intake and authorized projections are documented.
 - [ ] Ledger-side pull collector, schedule/manual dispatch, cursor and reconciliation are specified.
 - [ ] No source-side workflow has Ledger credentials or write permission.
-- [ ] GitHub Organization/plan, private ruleset capability, API limits and Actions limits are verified by an administrator.
-- [ ] Required rulesets and sole-writer permissions are evidenced.
+- [ ] Deployment profile is recorded and its GitHub capabilities/limits are verified by an administrator.
+- [ ] Sole-writer permissions and application-level mutation/deletion rejection are evidenced.
+- [ ] If private-repository rulesets are unavailable, compensating controls and administrator-rewrite residual risk are explicitly documented; if available, configured rulesets are evidenced.
 - [ ] External Ledger-head checkpoint and export/restore procedure are defined.
 
 ## B. Event and data model
@@ -47,7 +48,7 @@ Phase 0 is accepted only when all mandatory criteria below have durable evidence
 - [ ] Source repositories contain no Ledger credentials.
 - [ ] Privileged workflows are SHA-pinned and do not execute untrusted PR code with secrets.
 - [ ] Prompt payload secret scan, separate storage, retention and redaction are defined.
-- [ ] Branch protection rejects event-file mutation/deletion and prohibits force push/deletion.
+- [ ] Writer/validator reject event-file mutation/deletion. Where private-repository rulesets are available, branch rules enforce this too; otherwise the administrator-rewrite limitation is disclosed and independently checkpointed.
 - [ ] Manual external checkpoint after every acceptance is defined.
 - [ ] Residual administrator/collusion risk is disclosed.
 
@@ -63,7 +64,7 @@ Phase 0 is accepted only when all mandatory criteria below have durable evidence
 ## F. Approval record
 
 - [ ] Product Owner decisions 1–12 are recorded.
-- [ ] Organization, plan and repository configuration are verified by an authorized administrator.
+- [ ] Organization/repository configuration and the selected deployment profile are verified by an authorized administrator; a paid plan is not required.
 - [ ] All P0/P1 remediation has been independently reviewed.
 - [ ] Product Owner approves exact protocol digest as v1.0.
 - [ ] Approval event is recorded in the Project Ledger and externally checkpointed.
