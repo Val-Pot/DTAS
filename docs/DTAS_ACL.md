@@ -73,7 +73,7 @@ Every event separates claimed_actor, authenticated_principal, submitted_by, prov
 ## 7. Open owner actions before deployment
 
 The Product Owner/organization administrator must:
-1. create or designate the GitHub Organization;
+1. choose the GitHub account or designate an Organization; Organization is optional;
 2. select and record the deployment profile (Free with documented compensating controls, or a plan with private-repository rulesets); verify applicable Actions/API limits;
 3. create private Project Ledger and financial repositories;
 4. install the dedicated App with the exact repository permissions;
