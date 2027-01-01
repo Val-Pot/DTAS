@@ -11,16 +11,16 @@ Status key:
 
 ## Product Owner decisions
 
-The following design defaults follow the reviewer's recommendations and are applied as the remediation target. They do not themselves perform external GitHub administration or purchase a plan.
+Decisions 1–6 below were explicitly approved by the Product Owner on 2027-01-01 and are recorded here as a durable repository decision record. The corresponding Project Ledger decision event remains pending until a Project Ledger exists; this document does not claim that an event was written to a Ledger. Decisions 7–12 remain proposed targets, not approved decisions.
 
 | # | Decision | Target decision | Remaining proof/action |
 |---|---|---|---|
-| 1 | Git hosting | Managed GitHub or self-hosted Git service on an owner-controlled VPS are both allowed profiles. GitHub Free is permitted; paid private rulesets are optional. Initial self-hosted candidates are Forgejo/Gitea. | **EXTERNAL/POLICY:** PO/admin selects the provider profile. Self-hosting additionally requires VPS hardening, isolated credentials/runners, off-host backups and restore evidence. |
-| 2 | Freelancer access to Ledger | No direct Ledger access; intake and authorized projections only | Specified in ARCH/ACL; implement and test in Phase 1. |
-| 3 | Ledger topology | One private Ledger per project; separate restricted financial Ledger | Specified; create repositories and permissions during onboarding. |
-| 4 | Acceptance authority | PO accepts; written, scoped, time-bounded delegate allowed; delegate cannot accept own work | Specified in ACL/PROTO; PO must name any delegate in project policy. |
-| 5 | Non-waivable acceptance gates | Failed required check and open critical finding cannot be waived | Specified in PROTO; implement validator and tests in Phase 2/8. |
-| 6 | Multiple WB per PR | One WB per PR; multi-WB only as one indivisible Submission with all-or-nothing decision; no partial acceptance | Specified in PROTO; implement validator in Phase 2. |
+| 1 | Git hosting | **APPROVED 2027-01-01:** managed GitHub or self-hosted Git service on an owner-controlled VPS are both allowed profiles. GitHub Free is permitted; paid private rulesets are optional. Initial self-hosted candidates are Forgejo/Gitea; no product is selected yet. | Provider selection remains a later project/deployment action; self-hosting requires VPS hardening, isolated credentials/runners, off-host backups and restore evidence. |
+| 2 | Freelancer access to Ledger | **APPROVED 2027-01-01:** no direct Ledger access; intake and authorized projections only | Implement and test in Phase 1. |
+| 3 | Ledger topology | **APPROVED 2027-01-01:** one private Ledger per project; separate restricted financial Ledger | Create repositories and permissions during onboarding. |
+| 4 | Acceptance authority | **APPROVED 2027-01-01:** PO accepts; written, scoped, time-bounded delegate allowed; delegate cannot accept own work | Any delegate must be named in project policy with explicit scope and term. |
+| 5 | Non-waivable acceptance gates | **APPROVED 2027-01-01:** failed required check and open critical finding cannot be waived | Implement validator and tests in Phase 2/8. |
+| 6 | Multiple WB per PR | **APPROVED 2027-01-01:** one WB per PR; multi-WB only as one indivisible Submission with all-or-nothing decision; no partial acceptance | Implement validator in Phase 2. |
 | 7 | Human time | Self-reported human effort, approved by someone other than the author; explicit solo exception only | Specified in PROTO; approval workflow in Phase 5. |
 | 8 | Rates and costs | Effective-dated RateCard; project-specific billability; financial data separate | Specified in DM/PROTO; exact billability policy must be set per project before work. |
 | 9 | Prompt retention | Full prompt content retained separately from immutable event metadata, with secret scan, retention and redaction | Specified; exact retention period is project policy and must be set before collection. |
