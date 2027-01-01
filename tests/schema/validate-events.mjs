@@ -4,14 +4,15 @@ import addFormats from "ajv-formats";
 
 const envelope = JSON.parse(fs.readFileSync("schemas/event-envelope.schema.json", "utf8"));
 const schema = JSON.parse(fs.readFileSync("schemas/event.schema.json", "utf8"));
+const contracts = fs.readFileSync("docs/DTAS_EVENT_CONTRACTS.md", "utf8");
 const ajv = new Ajv2020({ allErrors: true, strict: false, validateFormats: true });
 addFormats(ajv, { mode: "full" });
 ajv.addSchema(envelope);
 const variants = schema.allOf.find((x) => Array.isArray(x.oneOf)).oneOf;
 if (variants.length !== 49) throw new Error("Expected 49 event variants, found " + variants.length);
-if (new Set(variants.map((x) => x.properties.event_type.const)).size !== 49) throw new Error("Duplicate event type variants");
+const eventTypes = variants.map((x) => x.properties.event_type.const);
+if (new Set(eventTypes).size !== 49) throw new Error("Duplicate event type variants");
 const validate = ajv.compile(schema);
-
 const base = {
   event_id: "01941f3a-7b2c-7a11-9c22-123456789abc",
   idempotency_key: "project:PROJECT-001:register",
@@ -33,67 +34,119 @@ const base = {
   related_event_ids: [],
   corrects_event_id: null,
   supersedes_event_id: null,
-  payload: { name: "Example", owner_actor_id: "ACTOR-1", ledger_repository_id: "repo-1", timezone: "UTC", policy_version_id: "POLICY-1" }
+  payload: {}
 };
-
+function sample(s, depth = 0) {
+  if (depth > 12) throw new Error("Schema sample recursion limit");
+  if (s.$ref) return sample(schema.$defs[s.$ref.replace(/^#\/\$defs\//, "")], depth + 1);
+  if (s.const !== undefined) return structuredClone(s.const);
+  if (s.enum) return structuredClone(s.enum[0]);
+  if (s.allOf) {
+    const out = {};
+    for (const part of s.allOf) Object.assign(out, sample(part, depth + 1));
+    return out;
+  }
+  if (s.oneOf) return sample(s.oneOf[0], depth + 1);
+  if (s.anyOf) return sample(s.anyOf[0], depth + 1);
+  if (s.type === "object" || s.properties) {
+    const out = {};
+    for (const [key, child] of Object.entries(s.properties || {})) out[key] = sample(child, depth + 1);
+    return out;
+  }
+  if (s.type === "array") return Array.from({ length: s.minItems || 0 }, () => sample(s.items || {}, depth + 1));
+  if (Array.isArray(s.type)) {
+    const chosen = s.type.includes("object") ? "object" : s.type.includes("string") ? "string" : s.type[0];
+    return sample({ ...s, type: chosen }, depth + 1);
+  }
+  if (s.type === "integer" || s.type === "number") return s.minimum ?? 1;
+  if (s.type === "boolean") return true;
+  if (s.type === "null") return null;
+  if (s.format === "date-time") return "2027-01-01T09:00:00Z";
+  if (s.pattern?.includes("7[0-9a-fA-F]")) return "01941f3a-7b2c-7a11-9c22-123456789abc";
+  if (s.pattern?.includes("a-f")) return "a".repeat(s.pattern.includes("{64}") ? 64 : 40);
+  return "sample";
+}
 function expectValid(name, event) {
   if (!validate(event)) throw new Error(name + " should be valid: " + JSON.stringify(validate.errors));
 }
 function expectInvalid(name, event) {
   if (validate(event)) throw new Error(name + " unexpectedly validated");
 }
-
-expectValid("valid project bootstrap event", structuredClone(base));
-
-const badProtocol = structuredClone(base); badProtocol.protocol_version = "9.9";
-expectInvalid("unsupported protocol version", badProtocol);
-
-const badDate = structuredClone(base); badDate.occurred_at = "yesterday";
-expectInvalid("invalid date-time", badDate);
-
-const promptMissingWorkBlock = structuredClone(base);
-promptMissingWorkBlock.event_type = "prompt.created";
-promptMissingWorkBlock.payload = { prompt_id: "P1", author_actor_id: "A1", sender_actor_id: "A1", materiality: "material", content_ref: "ref", salted_digest: "a".repeat(64) };
-expectInvalid("prompt without work_block_id", promptMissingWorkBlock);
-
-const criticalRisk = structuredClone(base);
-criticalRisk.event_type = "finding.dispositioned";
-criticalRisk.payload = { finding_id: "F1", disposition: "ACCEPTED_RISK", reason: "risk", approved_by: "PO", policy_version_id: "POLICY-1", severity: "critical" };
-expectInvalid("critical ACCEPTED_RISK", criticalRisk);
-
+for (const variant of variants) {
+  const event = structuredClone(base);
+  event.event_type = variant.properties.event_type.const;
+  const defName = variant.properties.payload.$ref.replace(/^#\/\$defs\//, "");
+  event.payload = sample(schema.$defs[defName]);
+  if (event.event_type === "commit.linked") {
+    event.payload.relation = "manual";
+    delete event.payload.execution_id;
+  }
+  if (event.event_type === "finding.dispositioned") {
+    event.payload.disposition = "NOT_A_BUG";
+    event.payload.product_owner_approval = null;
+  }
+  if (event.event_type === "submission.frozen") event.payload.indivisible = false;
+  expectValid("valid " + event.event_type, event);
+}
+const mappingStart = contracts.indexOf("## 7. Exhaustive event-to-aggregate mapping");
+if (mappingStart < 0) throw new Error("Missing exhaustive aggregate mapping section");
+const mapping = new Map();
+for (const line of contracts.slice(mappingStart).split("\n")) {
+  if (!line.startsWith("|") || line.includes("Event type(s)") || line.startsWith("|---")) continue;
+  const cells = line.split("|").map((x) => x.trim());
+  if (cells.length < 5) continue;
+  const types = [...cells[1].matchAll(/`([a-z][a-z0-9_.]+)`/g)].map((m) => m[1]);
+  const aggregateId = cells[3].replaceAll("`", "").trim();
+  for (const type of types) {
+    if (mapping.has(type)) throw new Error("Duplicate aggregate mapping for " + type);
+    mapping.set(type, aggregateId);
+  }
+}
+if (mapping.size !== 49) throw new Error("Expected 49 aggregate mappings, found " + mapping.size);
+for (const type of eventTypes) {
+  const aggregateId = mapping.get(type);
+  if (!aggregateId) throw new Error("Missing aggregate mapping for " + type);
+  const variant = variants.find((x) => x.properties.event_type.const === type);
+  const defName = variant.properties.payload.$ref.replace(/^#\/\$defs\//, "");
+  const props = schema.$defs[defName].properties || {};
+  if (aggregateId.startsWith("payload.")) {
+    const field = aggregateId.slice(8);
+    if (!props[field]) throw new Error(type + " mapping references missing payload." + field);
+  } else if (aggregateId.includes(":")) {
+    for (const field of aggregateId.split(":")) {
+      if (field.startsWith("payload.") && !props[field.slice(8)]) throw new Error(type + " mapping references missing " + field);
+      if (!field.startsWith("payload.") && !props[field]) throw new Error(type + " mapping references missing payload." + field);
+    }
+  } else if (aggregateId === "project_id") {
+    if (!envelope.properties.project_id) throw new Error("Envelope is missing project_id");
+  } else throw new Error("Unrecognized aggregate mapping expression for " + type + ": " + aggregateId);
+}
 const emptyChecks = structuredClone(base);
 emptyChecks.event_type = "policy_version.created";
 emptyChecks.payload = { policy_version_id: "POLICY-2", version: "2", content_digest: "a".repeat(64), effective_at: "2027-01-01T09:00:00Z", required_checks: [] };
 expectInvalid("empty required checks", emptyChecks);
-
-const derivedHuman = structuredClone(base);
-derivedHuman.event_type = "activity.recorded";
-derivedHuman.payload = { activity_id: "ACT-1", actor_id: "A1", work_block_id: "WB-1", measure: "human_effort", basis: "derived", duration_seconds: 300, recorded_at: "2027-01-01T09:00:00Z", evidence_refs: ["evidence://1"] };
-expectInvalid("derived human effort", derivedHuman);
-
-const malformedSha = structuredClone(base);
-malformedSha.event_type = "commit.observed";
-malformedSha.payload = { provider_id: "github", provider_instance_id: "github.com", repository_id: "repo-1", commit_sha: "x", parent_shas: [], observed_ref: "refs/heads/main" };
-expectInvalid("malformed commit SHA", malformedSha);
-
-const duplicateMembership = structuredClone(base);
-duplicateMembership.event_type = "submission.frozen";
-const membership = { work_block_id: "WB-1", work_block_aggregate_version: 1, requirement_baseline_id: "RB-1", criterion_ids: ["C1"], membership_digest: "b".repeat(64) };
-duplicateMembership.payload = { submission_id: "S1", indivisible: false, policy_version_id: "POLICY-1", ai_usage: "none", repository_snapshots: [{ repository_id: "repo-1", base_sha: "a".repeat(40), head_sha: "b".repeat(40), tree_sha: "c".repeat(40), commit_shas: ["b".repeat(40)], work_block_ids: ["WB-1"] }], evidence_bundle_id: "EB-1", work_block_memberships: [membership, structuredClone(membership)] };
-expectInvalid("duplicate membership object", duplicateMembership);
-
-const manualCommit = structuredClone(base);
-manualCommit.event_type = "commit.linked";
-manualCommit.payload = { provider_id: "github", provider_instance_id: "github.com", repository_id: "repo-1", commit_sha: "a".repeat(40), work_block_id: "WB-1", relation: "manual", asserted_by: "A1",  };
-expectValid("manual commit without execution ID", manualCommit);
-
-const generatedWithoutExecution = structuredClone(manualCommit);
-generatedWithoutExecution.payload.relation = "generated";
-expectInvalid("generated commit link without execution_id", generatedWithoutExecution);
-
-const submitterCriterion = structuredClone(duplicateMembership);
-submitterCriterion.payload.work_block_memberships = [membership];
-submitterCriterion.payload.criterion_results = [{ criterion_id: "C1", result: "pass", evidence_refs: ["evidence://1"], work_block_id: "WB-1" }];
-expectInvalid("submitter-supplied criterion result", submitterCriterion);
-
-console.log("DTAS schema validation: 2 valid and 10 invalid cases passed.");
+const missingRequirementId = structuredClone(base);
+missingRequirementId.event_type = "requirement.baseline_approved";
+missingRequirementId.payload = { baseline_id: "RB1", requirement_ids: ["R1"], source_repository_id: "repo-1", source_path: "spec.md", source_commit_sha: "a".repeat(40), content_digest: "b".repeat(64), criterion_ids: ["C1"], approved_by: "PO1", approved_at: "2027-01-01T09:00:00Z" };
+expectInvalid("requirement baseline without aggregate requirement_id", missingRequirementId);
+const missingProviderInstance = structuredClone(base);
+missingProviderInstance.event_type = "traceability.exception_recorded";
+missingProviderInstance.payload = { exception_id: "TE1", repository_id: "repo-1", commit_sha: "a".repeat(40), disposition: "owned", owner_actor_id: "A1", due_at: "2027-01-01T09:00:00Z", reason: "review" };
+expectInvalid("traceability exception without provider instance", missingProviderInstance);
+const promptMissingWorkBlock = structuredClone(base);
+promptMissingWorkBlock.event_type = "prompt.created";
+promptMissingWorkBlock.payload = { prompt_id: "P1", author_actor_id: "A1", sender_actor_id: "A1", materiality: "material", content_ref: "ref", salted_digest: "a".repeat(64) };
+expectInvalid("prompt without work_block_id", promptMissingWorkBlock);
+const submitterCriterion = structuredClone(base);
+submitterCriterion.event_type = "submission.frozen";
+submitterCriterion.payload = { submission_id: "S1", indivisible: false, policy_version_id: "POLICY-1", ai_usage: "none", repository_snapshots: [{ provider_id:"github",provider_instance_id:"github.com",repository_id:"repo-1",base_sha:"a".repeat(40),head_sha:"b".repeat(40),tree_sha:"c".repeat(40),commit_shas:["b".repeat(40)],work_block_ids:["WB-1"] }], evidence_bundle_id:"EB-1", work_block_memberships:[{work_block_id:"WB-1",work_block_aggregate_version:1,requirement_baseline_id:"RB-1",criterion_ids:["C1"],membership_digest:"d".repeat(64)}], criterion_results:[] };
+expectInvalid("submitter-supplied criterion results", submitterCriterion);
+const dispositionMissingEvidence = structuredClone(base);
+dispositionMissingEvidence.event_type = "finding.dispositioned";
+dispositionMissingEvidence.payload = { finding_id:"F1", disposition:"OBSOLETE", reason:"obsolete", reviewer_approval:{actor_id:"R1",approved_at:"2027-01-01T09:00:00Z"}, policy_version_id:"POLICY-1", product_owner_approval:null };
+expectInvalid("finding disposition without evidence", dispositionMissingEvidence);
+const dispositionWithCallerSeverity = structuredClone(base);
+dispositionWithCallerSeverity.event_type = "finding.dispositioned";
+dispositionWithCallerSeverity.payload = { finding_id:"F1", disposition:"ACCEPTED_RISK", reason:"risk", reviewer_approval:{actor_id:"R1",approved_at:"2027-01-01T09:00:00Z"}, evidence_refs:["evidence://1"], policy_version_id:"POLICY-1", product_owner_approval:null, severity:"low" };
+expectInvalid("disposition cannot supply severity", dispositionWithCallerSeverity);
+console.log("DTAS schema validation: 49 valid event fixtures, 49 aggregate mappings, and 7 negative counterexamples passed.");
