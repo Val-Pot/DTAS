@@ -23,7 +23,7 @@ Each project has a private Ledger repository. It contains that project's registr
 Freelancers and AI agents do not receive direct Ledger access. They submit structured intake records through an intake repository or controlled submission mechanism. Intake is untrusted input and is validated by the Ledger collector. Only authorized projections are returned to contributors.
 
 ### 2.3 Source repositories
-Source repositories contain product code and ordinary GitHub work. They never contain Ledger credentials or secrets that can write to a Ledger. Source-side workflows cannot write to a Project Ledger. Collector credentials exist only in the Ledger repository's protected Actions environment or a separate control repository.
+Source repositories contain product code and provider-native development work. They never contain Ledger credentials or secrets that can write to a Ledger. Source-side workflows cannot write to a Project Ledger. Collector credentials exist only in the protected Ledger/control environment, never in source repositories.
 
 ### 2.4 Collector and writer
 The collector runs in the Ledger control boundary:
@@ -60,7 +60,7 @@ The normative DTAS model uses provider-neutral repository, commit, review, check
 
 The adapter MUST preserve immutable provider object IDs, exact repository/commit SHA values, workflow/run identity, authenticated principal, source revision, provenance and assurance. Missing provider capabilities MUST be declared as gaps and must not be silently represented as verified evidence.
 
-## 5. GitHub mapping
+## 5. GitHub mapping (provider-specific example)
 
 | DTAS concept | GitHub primitive |
 |---|---|
@@ -92,7 +92,7 @@ The collector:
 7. emits `ingestion.gap_detected` when an expected object cannot be reconstructed or a cursor gap is found;
 8. retains failed poll attempts and retry state.
 
-Scheduled Actions are not assumed to run at an exact time. Manual dispatch is available for recovery. The collector processes all outstanding source changes after the cursor, not only the event that woke it. Force-push is prohibited on pilot working branches; if a source history rewrite is observed, the collector records a gap/rewrite event and requires explicit reconciliation.
+Scheduled automation is not assumed to run at an exact time. Manual dispatch is available for recovery. The collector processes all outstanding source changes after the cursor, not only the event that woke it. Force-push is prohibited on pilot working branches; if a source history rewrite is observed, the collector records a gap/rewrite event and requires explicit reconciliation.
 
 ## 7. Ledger storage and integrity
 
@@ -100,7 +100,7 @@ The event log is authoritative and append-only. One event is stored in one immut
 
 A single writer serializes all writes. IDs are UUIDv7; short human-readable numbers are display labels only. Event order is the committed Ledger sequence and aggregate_version, not occurred_at. A non-fast-forward write is retried only after fetching and validating the new head; conflicting lifecycle transitions are rejected rather than silently rebased.
 
-Where the selected GitHub plan supports private-repository rulesets, configure rules to prohibit force-push and deletion, constrain writes to the designated writer, and reject modifications/deletions of existing event files. On a plan without private-repository rulesets, the same invariants MUST be enforced by the writer and validator, while acknowledging that GitHub does not prevent an administrator from rewriting repository history. In that profile, describe the Ledger as logically append-only and externally tamper-evident, not platform-enforced immutable. Record the selected profile and residual risk before pilot use. A stronger plan may be adopted later without changing the event model.
+Where the selected provider supports protected-branch/ruleset enforcement, configure rules to prohibit force-push and deletion, constrain writes to the designated writer, and reject modifications/deletions of existing event files. Where those controls are unavailable, the same invariants MUST be enforced by the writer and validator, while acknowledging that a provider administrator may rewrite repository history. In that profile, describe the Ledger as logically append-only and externally tamper-evident, not platform-enforced immutable. Record the selected profile and residual risk before pilot use.
 
 After each acceptance, the Ledger head commit SHA is manually exported to the PO, contributor and designated auditor through a channel outside the Ledger repository. The recipients retain the checkpoint. A checkpoint detects later rewrite only if at least one recipient retains an independent copy. This does not protect against collusion or simultaneous loss of all copies.
 
