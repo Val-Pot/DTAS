@@ -149,7 +149,7 @@ A Submission and Acceptance retain the exact policy version used. Old events are
 
 ## 6. Canonical ordering and concurrency
 
-Event IDs are UUIDv7. Event ordering is established by the Ledger commit sequence and per-aggregate aggregate_version. The writer checks expected aggregate_version before append. Concurrent transitions with stale versions fail and require reread/re-evaluation. One event per file; one writer; no parallel JSONL appends.
+Event IDs are UUIDv7. Event ordering is established by the Ledger commit sequence and per-aggregate aggregate_version. The writer checks expected aggregate_version before append. Concurrent transitions with stale versions fail and require reread/re-evaluation. One event per file, named by canonical event ID under a date/partition directory; one writer; no parallel JSONL appends. Existing event files are never updated, renamed or deleted by normal operations. A correction is a new event that references the prior event.
 
 ## 7. Retention and redaction
 
