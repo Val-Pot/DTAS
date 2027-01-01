@@ -15,7 +15,7 @@ The following design defaults follow the reviewer's recommendations and are appl
 
 | # | Decision | Target decision | Remaining proof/action |
 |---|---|---|---|
-| 1 | Account and plan | GitHub Organization with a plan that supports required private-repository rulesets | **EXTERNAL/POLICY:** PO/admin must create/designate Organization and select/confirm plan and budget. |
+| 1 | Account and plan | GitHub Organization is an optional operating choice; GitHub Free is an allowed starting profile. A plan with private-repository rulesets provides stronger preventive enforcement but is not mandatory. | **EXTERNAL/POLICY:** PO/admin must designate the account/Organization and record the deployment profile, limits and residual risk; no paid-plan purchase is required. |
 | 2 | Freelancer access to Ledger | No direct Ledger access; intake and authorized projections only | Specified in ARCH/ACL; implement and test in Phase 1. |
 | 3 | Ledger topology | One private Ledger per project; separate restricted financial Ledger | Specified; create repositories and permissions during onboarding. |
 | 4 | Acceptance authority | PO accepts; written, scoped, time-bounded delegate allowed; delegate cannot accept own work | Specified in ACL/PROTO; PO must name any delegate in project policy. |
@@ -88,6 +88,6 @@ The following design defaults follow the reviewer's recommendations and are appl
 
 ## Exit status
 
-This branch closes the **documentation/design pass** for AR1-01…AR1-36. It does not claim operational closure of P0/P1. Before Protocol v1.0 can be approved, external Organization/plan/ruleset prerequisites must be evidenced, the normative changes independently reviewed, and the Phase 0 paper scenario completed. Implementation-level P0/P1 controls must then be implemented and tested in the corresponding phases before Phase 1 is considered complete.
+This branch closes the **documentation/design pass** for AR1-01…AR1-36. It does not claim operational closure of P0/P1. Before Protocol v1.0 can be approved, the selected deployment profile and its controls/residual risks must be evidenced, the normative changes independently reviewed, and the Phase 0 paper scenario completed. Implementation-level P0/P1 controls must then be implemented and tested in the corresponding phases before Phase 1 is considered complete.
 
 No runtime implementation, production deployment, Organization creation, plan purchase, or Protocol v1.0 approval is performed by this documentation change.
