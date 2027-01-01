@@ -17,6 +17,9 @@
             },
             "payload": {
               "$ref": "#/$defs/project_registered"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -32,6 +35,9 @@
             },
             "payload": {
               "$ref": "#/$defs/project_repository_linked"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -47,6 +53,9 @@
             },
             "payload": {
               "$ref": "#/$defs/project_policy_changed"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -62,6 +71,9 @@
             },
             "payload": {
               "$ref": "#/$defs/role_granted"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -77,6 +89,9 @@
             },
             "payload": {
               "$ref": "#/$defs/role_revoked"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -92,6 +107,9 @@
             },
             "payload": {
               "$ref": "#/$defs/assignment_created"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -107,6 +125,9 @@
             },
             "payload": {
               "$ref": "#/$defs/assignment_changed"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -122,6 +143,9 @@
             },
             "payload": {
               "$ref": "#/$defs/requirement_baseline_approved"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -137,6 +161,9 @@
             },
             "payload": {
               "$ref": "#/$defs/requirement_changed"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -152,6 +179,9 @@
             },
             "payload": {
               "$ref": "#/$defs/work_block_created"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -167,6 +197,9 @@
             },
             "payload": {
               "$ref": "#/$defs/work_block_transitioned"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -182,6 +215,9 @@
             },
             "payload": {
               "$ref": "#/$defs/work_block_cancelled"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -197,6 +233,9 @@
             },
             "payload": {
               "$ref": "#/$defs/prompt_created"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -212,6 +251,9 @@
             },
             "payload": {
               "$ref": "#/$defs/prompt_execution_started"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -227,6 +269,9 @@
             },
             "payload": {
               "$ref": "#/$defs/prompt_execution_finished"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -242,6 +287,9 @@
             },
             "payload": {
               "$ref": "#/$defs/prompt_content_redacted"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -257,6 +305,9 @@
             },
             "payload": {
               "$ref": "#/$defs/activity_recorded"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -272,6 +323,9 @@
             },
             "payload": {
               "$ref": "#/$defs/activity_approved"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -287,6 +341,9 @@
             },
             "payload": {
               "$ref": "#/$defs/activity_rejected"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -302,6 +359,9 @@
             },
             "payload": {
               "$ref": "#/$defs/activity_disputed"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -317,6 +377,9 @@
             },
             "payload": {
               "$ref": "#/$defs/activity_adjusted"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -332,6 +395,9 @@
             },
             "payload": {
               "$ref": "#/$defs/commit_observed"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -347,6 +413,9 @@
             },
             "payload": {
               "$ref": "#/$defs/commit_linked"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -362,6 +431,9 @@
             },
             "payload": {
               "$ref": "#/$defs/commit_relation_recorded"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -377,6 +449,9 @@
             },
             "payload": {
               "$ref": "#/$defs/traceability_exception_recorded"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -392,6 +467,9 @@
             },
             "payload": {
               "$ref": "#/$defs/submission_frozen"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -407,6 +485,9 @@
             },
             "payload": {
               "$ref": "#/$defs/submission_integrated"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -422,6 +503,9 @@
             },
             "payload": {
               "$ref": "#/$defs/submission_withdrawn"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -437,6 +521,9 @@
             },
             "payload": {
               "$ref": "#/$defs/ci_attempt_observed"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -452,6 +539,9 @@
             },
             "payload": {
               "$ref": "#/$defs/ci_evidence_captured"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -467,6 +557,9 @@
             },
             "payload": {
               "$ref": "#/$defs/finding_opened"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -482,6 +575,9 @@
             },
             "payload": {
               "$ref": "#/$defs/finding_assigned"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -497,6 +593,9 @@
             },
             "payload": {
               "$ref": "#/$defs/finding_transitioned"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -512,6 +611,9 @@
             },
             "payload": {
               "$ref": "#/$defs/finding_dispositioned"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -527,6 +629,9 @@
             },
             "payload": {
               "$ref": "#/$defs/acceptance_decided"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -542,6 +647,9 @@
             },
             "payload": {
               "$ref": "#/$defs/acceptance_revoked"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -557,6 +665,9 @@
             },
             "payload": {
               "$ref": "#/$defs/acceptance_superseded"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -572,6 +683,9 @@
             },
             "payload": {
               "$ref": "#/$defs/ingestion_cursor_advanced"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -587,6 +701,9 @@
             },
             "payload": {
               "$ref": "#/$defs/ingestion_gap_detected"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -602,6 +719,9 @@
             },
             "payload": {
               "$ref": "#/$defs/exception_recorded"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -617,6 +737,9 @@
             },
             "payload": {
               "$ref": "#/$defs/dispute_opened"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -632,6 +755,9 @@
             },
             "payload": {
               "$ref": "#/$defs/dispute_decided"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
@@ -647,6 +773,9 @@
             },
             "payload": {
               "$ref": "#/$defs/checkpoint_exported"
+            },
+            "event_schema_version": {
+              "const": "1.0.0"
             }
           },
           "required": [
