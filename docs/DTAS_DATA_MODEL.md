@@ -105,7 +105,7 @@ Relation types: `rebased_to`, `squashed_into`, `cherry_picked_from`, `reverted_b
 A PR belongs to one Work Block in v1.0. Several Work Blocks may share a frozen Submission only when they have one indivisible decision and no partial acceptance.
 
 ### Submission and Integration
-`Submission(submission_id, work_block_ids[], indivisible, created_by, created_at, policy_version_id, ai_usage, status)`.
+`Submission(submission_id, work_block_ids[], indivisible, created_by, created_at, policy_version_id, ai_usage, status_projection)`. Submission status is derived from immutable freeze/review/withdrawal/decision events; it is not directly mutable.
 `SubmissionWorkBlock(submission_id, work_block_id, work_block_aggregate_version, requirement_baseline_id, criterion_ids[], membership_digest)`. This immutable membership record pins the complete member set and each Work Block's authorization baseline at freeze time. The `indivisible` flag MUST be true whenever `work_block_ids` contains more than one member; it MUST be false for a single-Work-Block Submission unless a project policy explicitly chooses to mark it indivisible.
 A Submission contains one or more Work Blocks. For each included Work Block, an immutable SubmissionWorkBlock membership record pins its Work Block aggregate version, RequirementBaseline ID and stable criterion IDs; the Submission freezes the complete membership set and criterion results. A Submission with one Work Block is the default. Multiple Work Blocks are permitted only when the Submission is explicitly marked indivisible and has one all-or-nothing Acceptance decision; partial acceptance is prohibited.
 Per repository snapshot: `repository_id, base_sha, head_sha, tree_sha, commit_shas[]`. Each repository snapshot is associated with the included Work Block(s) whose changes it contains. Every PR/MR remains scoped to exactly one Work Block. Submission also references evidence bundle, CI evidence, findings and traceability exceptions.
@@ -121,7 +121,7 @@ Required-check policy key is (provider_id, provider_instance_id, repository_id, 
 ### Review Finding and Acceptance
 `ReviewFinding(finding_id, work_block_id, submission_id?, pr_ref, review_ref, author_actor_id, assignee_actor_id?, severity, blocking, status, disposition?, opened_at)`.
 Disposition includes reason, approver, expiry and policy version. Verifier must differ from fixer, except the explicit solo-project policy. Provider review-thread resolution alone does not change finding status.
-`Acceptance(acceptance_id, submission_id, decision, decision_maker_id, authority_grant_id?, policy_version_id, decided_at, rationale, exception_ids[], supersedes_acceptance_id?)`.
+`Acceptance(acceptance_id, submission_id, decision, decision_maker_id, authority_grant_id?, policy_version_id, decided_at, rationale, exception_ids[], supersedes_acceptance_id?)`. Decision is `ACCEPT`, `REJECT` or `CHANGES_REQUESTED`; revocation and supersession are separate events and never rewrite the original decision.
 Acceptance is an immutable one-time decision. Revocation and supersession are separate events.
 
 ### Exceptions, disputes and ingestion
