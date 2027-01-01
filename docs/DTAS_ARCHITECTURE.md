@@ -2,14 +2,14 @@
 
 ## 1. Goals and constraints
 
-DTAS is an independent, GitHub-native governance and traceability system for software development performed by humans and AI agents. It is not coupled to CLM or any individual project.
+DTAS is an independent, Git-native governance and traceability system for software development performed by humans and AI agents. It is not coupled to CLM or any individual project. GitHub is the first integration target; a self-hosted Git service on an owner-controlled VPS is also an intended deployment profile.
 
 Initial constraints:
-- GitHub is the control plane and durable storage.
-- Git is the source of truth for normative documents and ledger events.
-- GitHub Actions provides scheduled and manually requested automation.
-- No VPS, webhook receiver, or external database is required.
-- No implementation or protocol-v1.0 approval is implied by this document.
+- Git is the durable source of truth for normative documents and Ledger events.
+- GitHub is the first supported managed provider; self-hosted Git (initial candidates: Forgejo or Gitea) on an owner-controlled VPS is an alternative profile.
+- The Git provider, CI runner, automation runtime and identity provider are infrastructure adapters, not part of the normative event model.
+- No external database is required for the initial design; a VPS is required only for the self-hosted profile.
+- No implementation or Protocol v1.0 approval is implied by this document.
 - Project confidentiality boundaries must be enforced by repository permissions, not by UI conventions.
 
 ## 2. Logical architecture
@@ -26,15 +26,15 @@ Freelancers and AI agents do not receive direct Ledger access. They submit struc
 Source repositories contain product code and ordinary GitHub work. They never contain Ledger credentials or secrets that can write to a Ledger. Source-side workflows cannot write to a Project Ledger. Collector credentials exist only in the Ledger repository's protected Actions environment or a separate control repository.
 
 ### 2.4 Collector and writer
-The collector runs in the Ledger repository:
+The collector runs in the Ledger control boundary:
 - scheduled polling and manual dispatch are the normative v1.0 ingestion mechanisms;
-- it reads allowlisted source repositories using a dedicated GitHub App with read-only permissions;
+- it reads allowlisted source repositories through a provider-specific read-only integration credential;
 - it validates source identities and event data;
-- it writes through the sole Ledger writer workflow/App identity;
+- it writes through the sole Ledger writer identity;
 - it stores cursors and performs periodic reconciliation;
 - it never executes source code, prompt text, issue text, or PR text.
 
-GitHub webhooks are not required in v1.0. If introduced later, they are only wake-up hints; polling remains the completeness mechanism. Projects V2 events are also hints, not authoritative state.
+On GitHub, the adapter uses a dedicated GitHub App and protected Actions environment. On a self-hosted profile, the adapter uses a narrowly scoped service account/token and a protected runner or control service, with credentials kept outside source repositories. Webhooks, if available, are wake-up hints only; polling remains the completeness mechanism. Provider-specific issue/project events are hints, not authoritative state.
 
 ## 3. Repository topology and identity
 
@@ -44,13 +44,23 @@ Canonical topology for v1.0:
 3. one or more source repositories per project;
 4. a separate private financial repository for rates and costs where financial confidentiality differs.
 
-A project may map to multiple source repositories. Every repository is identified by immutable numeric GitHub repository ID and node ID; owner/name and URL are mutable display/routing attributes. Repository mapping changes are versioned events. A rename or transfer does not change repository identity.
+A project may map to multiple source repositories. Repository identity is `(provider_id, provider_instance_id, immutable_repository_id)`; provider-specific node IDs are retained when available. Owner/name and URL are mutable display/routing attributes. Repository mapping changes are versioned events. A rename or transfer does not change repository identity.
 
 The project registry and actor roster live inside the relevant private Project Ledger. Core contains schemas only. No shared registry may disclose unrelated projects or actors to project contributors.
 
-The deployment model is GitHub-plan-neutral. GitHub Free is an allowed starting profile; GitHub Team or another plan with private-repository rulesets is an optional stronger enforcement profile, not an architectural dependency. Creating/designating an Organization and configuring billing are external Product Owner/admin actions and are not performed by this change.
+Deployment profiles:
+- **Managed GitHub:** GitHub Free is an allowed starting profile; GitHub Team or another plan with private-repository rulesets is an optional stronger enforcement profile.
+- **Self-hosted Git:** Forgejo or Gitea on an owner-controlled VPS, with private repositories, restricted service accounts, protected branches and an independently retained Ledger-head checkpoint. VPS hardening, backups, updates, TLS, monitoring and recovery become owner/operator responsibilities.
 
-## 4. GitHub mapping
+Neither profile is an architectural dependency. The selected provider and provider-instance identity are recorded per project. Creating/designating an Organization, VPS provisioning and billing are external Product Owner/admin actions.
+
+## 4. Provider adapter boundary
+
+The normative DTAS model uses provider-neutral repository, commit, review, check and identity references. Each provider adapter maps its native objects into these contracts. GitHub uses PR/Issues/Actions; a self-hosted profile may use Forgejo/Gitea pull requests, an external issue tracker and a CI system such as Woodpecker CI or another compatible runner. A plain Git remote supplies commits and refs only; it does not by itself supply review, task management, CI or authenticated actor identity.
+
+The adapter MUST preserve immutable provider object IDs, exact repository/commit SHA values, workflow/run identity, authenticated principal, source revision, provenance and assurance. Missing provider capabilities MUST be declared as gaps and must not be silently represented as verified evidence.
+
+## 5. GitHub mapping
 
 | DTAS concept | GitHub primitive |
 |---|---|
@@ -68,7 +78,7 @@ The deployment model is GitHub-plan-neutral. GitHub Free is an allowed starting 
 
 GitHub Issues and Projects are operational projections only. Manual status changes do not alter normative state.
 
-## 5. Pull ingestion and reconciliation
+## 6. Pull ingestion and reconciliation
 
 A Ledger-side workflow polls each configured source repository on schedule and on manual dispatch. It persists an IngestionCursor per source and event family. The cursor advances only after all discovered source objects have been validated and durably recorded.
 
@@ -84,7 +94,7 @@ The collector:
 
 Scheduled Actions are not assumed to run at an exact time. Manual dispatch is available for recovery. The collector processes all outstanding source changes after the cursor, not only the event that woke it. Force-push is prohibited on pilot working branches; if a source history rewrite is observed, the collector records a gap/rewrite event and requires explicit reconciliation.
 
-## 6. Ledger storage and integrity
+## 7. Ledger storage and integrity
 
 The event log is authoritative and append-only. One event is stored in one immutable file, named by canonical event ID, under a date/partition directory. JSONL append files are not used as the authoritative event store because concurrent writes and conflict resolution are ambiguous.
 
@@ -96,7 +106,7 @@ After each acceptance, the Ledger head commit SHA is manually exported to the PO
 
 Regular Ledger export and a tested restore procedure are required before pilot acceptance.
 
-## 7. Security boundaries
+## 8. Security boundaries
 
 - No Ledger write credential exists in a source repository.
 - Collector App has read-only access to allowlisted source repositories and write access to exactly one Ledger repository.
@@ -110,6 +120,12 @@ Regular Ledger export and a tested restore procedure are required before pilot a
 - CI artifacts are data, not trusted code or attestations.
 - Credentials are scanned before prompt payload is accepted; secrets are never committed to Git.
 
-## 8. Deferred implementation choices
+## 9. Deployment and operational responsibilities
 
-The following are not prerequisites for the initial architecture: external database, VPS, webhook receiver, automatic IDE prompt capture, per-event cryptographic signatures, advanced dashboards, or patch-id based automatic commit matching. They may be introduced only through a versioned policy decision.
+For the self-hosted profile, the operator MUST document and test: VPS access control, OS/security updates, firewall, TLS, service account scope, runner isolation, secret storage, backup frequency, off-host backup retention, restore procedure, monitoring, disk capacity and incident response. Ledger checkpoints and at least one backup copy MUST be held outside the VPS. A single VPS without independent backups is a single point of failure and does not satisfy the Ledger recovery requirement.
+
+Provider adapter acceptance MUST verify repository identity, commit/ref retrieval, PR/MR or equivalent review metadata, CI evidence identity, authentication, pagination/reconciliation, rate limits, webhook/polling behavior and deletion/force-push detection. Unsupported capabilities are explicit deployment limitations.
+
+## 10. Deferred implementation choices
+
+The following are not prerequisites for the initial architecture: external database, webhook receiver, automatic IDE prompt capture, per-event cryptographic signatures, advanced dashboards, or patch-id based automatic commit matching. They may be introduced only through a versioned policy decision.
