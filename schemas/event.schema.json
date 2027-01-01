@@ -1161,7 +1161,8 @@
           "type": "string"
         },
         "source_commit_sha": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[a-f0-9]{40,64}$"
         },
         "content_digest": {
           "type": "string",
@@ -1694,7 +1695,8 @@
           "type": "string"
         },
         "commit_sha": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[a-f0-9]{40,64}$"
         },
         "parent_shas": {
           "type": "array",
@@ -1724,7 +1726,8 @@
           "type": "string"
         },
         "commit_sha": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[a-f0-9]{40,64}$"
         },
         "work_block_id": {
           "type": "string"
@@ -1765,10 +1768,12 @@
           "type": "string"
         },
         "source_commit_sha": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[a-f0-9]{40,64}$"
         },
         "target_commit_sha": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[a-f0-9]{40,64}$"
         },
         "relation": {
           "enum": [
@@ -1805,7 +1810,8 @@
           "type": "string"
         },
         "commit_sha": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[a-f0-9]{40,64}$"
         },
         "disposition": {
           "type": "string"
@@ -1872,13 +1878,16 @@
                 "type": "string"
               },
               "base_sha": {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[a-f0-9]{40,64}$"
               },
               "head_sha": {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[a-f0-9]{40,64}$"
               },
               "tree_sha": {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[a-f0-9]{40,64}$"
               },
               "commit_shas": {
                 "type": "array",
@@ -1993,10 +2002,12 @@
           "type": "string"
         },
         "integrated_sha": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[a-f0-9]{40,64}$"
         },
         "integrated_tree_sha": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[a-f0-9]{40,64}$"
         },
         "verified_by": {
           "type": "string"
@@ -2080,10 +2091,12 @@
           "type": "string"
         },
         "head_sha": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[a-f0-9]{40,64}$"
         },
         "tested_sha": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[a-f0-9]{40,64}$"
         },
         "base_sha": {
           "type": [
@@ -2092,7 +2105,8 @@
           ]
         },
         "workflow_definition_sha": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[a-f0-9]{40,64}$"
         },
         "conclusion": {
           "type": "string"
@@ -2621,7 +2635,8 @@
           "type": "string"
         },
         "ledger_head_sha": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[a-f0-9]{40,64}$"
         },
         "exported_at": {
           "type": "string",
