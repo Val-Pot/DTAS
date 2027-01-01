@@ -26,9 +26,9 @@ Acceptance: concurrent/stale transitions are rejected; source repository cannot 
 
 ## Phase 2 — Thin Work-to-Acceptance vertical slice
 
-Deliverables: RequirementBaseline, WorkBlock, CommitLink, Submission, CI Evidence, ReviewFinding and Acceptance commands; exact SHA/tree verification; required-check policy; no-blocking-finding gate; traceability exception handling; tests and operator documentation.
+Deliverables: RequirementBaseline, WorkBlock, CommitLink, Submission, CI Evidence, ReviewFinding and Acceptance commands; exact SHA/tree verification; required-check policy; no-open-blocking-finding and no-open-critical-finding gates; traceability exception handling; tests and operator documentation.
 
-Acceptance: a Work Block is baselined, assigned, implemented, submitted, checked, reviewed, changed/re-submitted and accepted/rejected against one frozen Submission. No partial acceptance.
+Acceptance: a Work Block is baselined, assigned, implemented, submitted, checked, reviewed, changed/re-submitted and accepted/rejected against one frozen Submission. Every required check is successful for the exact Submission, no open blocking or critical finding remains, and all included Work Blocks in a grouped Submission receive one all-or-nothing decision. No partial acceptance.
 
 ## Phase 3 — Prompt Ledger
 
