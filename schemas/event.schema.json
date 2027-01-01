@@ -2430,8 +2430,7 @@
           }
         }
       },
-      "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: finding.dispositioned.",
-      "allOf": []
+      "$comment": "Transition, authority and idempotency must also pass the event contract in docs/DTAS_EVENT_CONTRACTS.md. Event type: finding.dispositioned."
     },
     "acceptance_decided": {
       "type": "object",
